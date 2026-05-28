@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --platform-blue-900: #0b2346;
+  --platform-blue-700: #1d4ed8;
+  --platform-blue-600: #2563eb;
+  --platform-blue-100: #dbeafe;
+}
+
+body {
+  margin: 0;
+  color: #0f172a;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(29, 78, 216, 0.06) 0%, transparent 44%),
+    radial-gradient(circle at 100% 100%, rgba(14, 116, 144, 0.05) 0%, transparent 42%),
+    #eef3f9;
+  font-family:
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    "Noto Sans SC",
+    "Segoe UI",
+    sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  background-color: #eef3f9;
+}
+
+.app-header {
+  background: linear-gradient(90deg, var(--platform-blue-900) 0%, #143a73 70%, #1c3d66 100%);
+  border-bottom: 1px solid rgba(186, 230, 253, 0.22);
+}
+
+.app-panel {
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  border-right: 1px solid #d7e3f6;
+  box-shadow: 12px 0 26px rgba(11, 35, 70, 0.08);
+}
+
+.custom-plot-popup .maplibregl-popup-content {
+  border: 1px solid #dbe5f3;
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  padding: 0;
+}
+
+.custom-plot-popup .maplibregl-popup-tip {
+  border-top-color: #dbe5f3;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #9db5df #eff4fb;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #eff4fb;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #9db5df;
+  border-radius: 3px;
+}

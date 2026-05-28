@@ -1,0 +1,5 @@
+{
+  "name": "深圳地块活力配方助手",
+  "description": "在线地图+上传矢量地块叠加的可点击查询后端数据库，并ai生成策略的网页",
+  "requestFramePermissions": []
+}
