@@ -1,0 +1,5 @@
+numpy
+pandas<3
+fastapi
+uvicorn
+python-multipart

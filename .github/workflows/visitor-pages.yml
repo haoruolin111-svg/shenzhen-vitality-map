@@ -1,0 +1,39 @@
+name: Publish visitor-key demo
+on:
+  push:
+    branches: [main]
+    paths: ['visitor/**', '.github/workflows/visitor-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: visitor-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: visitor/web/package-lock.json
+      - run: npm --prefix visitor/web ci
+      - run: npm --prefix visitor/web run lint
+      - run: npm --prefix visitor/web run build:visitor
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages-output
+      - name: Update Pages files
+        run: |
+          cp -R visitor/web/dist/. pages-output/
+          touch pages-output/.nojekyll
+          cd pages-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish visitor-key urban vitality demo"
+          git push origin gh-pages

@@ -1,0 +1,590 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2429号街坊｜消费体验型城市活力研判报告</title><style>
+  :root{
+    --bg:#f5f6fa;
+    --sidebar:#ffffff;
+    --card:#ffffff;
+    --border:#e7e9f2;
+    --primary:#5b5bd6;
+    --primary-soft:#eef0fb;
+    --primary-deep:#4a4ac2;
+    --green:#21b573;
+    --green-soft:#e6f7ef;
+    --text:#232742;
+    --text-2:#5a6072;
+    --text-3:#8b90a3;
+    --amber:#d98a12;
+    --amber-soft:#fdf3e2;
+    --red:#d64545;
+    --red-soft:#fdecec;
+    --blue:#3b7ce0;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:15px;
+    line-height:1.85;
+  }
+  .layout{display:flex;min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:250px;flex-shrink:0;background:var(--sidebar);
+    border-right:1px solid var(--border);
+    padding:22px 16px;display:flex;flex-direction:column;gap:6px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 20px;}
+  .brand-logo{
+    width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#6c63e0,#4f9cf5);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;
+  }
+  .brand-name{font-size:17px;font-weight:700;color:var(--text);}
+  .brand-sub{font-size:11.5px;color:var(--text-3);}
+  .side-label{font-size:12px;color:var(--text-3);padding:14px 12px 6px;letter-spacing:.05em;}
+  .side-item{
+    display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:11px;
+    color:var(--text-2);font-size:14.5px;cursor:default;text-decoration:none;
+  }
+  .side-item .ico{width:20px;text-align:center;font-size:15px;}
+  .side-item.active{background:var(--primary-soft);color:var(--primary);font-weight:600;}
+  .side-card{
+    margin-top:auto;background:var(--primary-soft);border-radius:12px;padding:14px 15px;
+    display:flex;gap:11px;align-items:center;
+  }
+  .side-card .ava{
+    width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;
+  }
+  .side-card b{display:block;font-size:13.5px;color:var(--text);}
+  .side-card span{font-size:11.5px;color:var(--text-3);}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;min-width:0;}
+  .topbar{
+    background:#fff;border-bottom:1px solid var(--border);
+    padding:16px 40px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text-3);
+    position:sticky;top:0;z-index:10;
+  }
+  .topbar .sep{color:#c6cad8;margin:0 4px;}
+  .topbar .cur{color:var(--text);font-weight:600;}
+  .content{padding:34px 40px 80px;max-width:1040px;margin:0 auto;}
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:34px 38px;margin-bottom:22px;}
+  .hero-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;}
+  .hero-icon{
+    width:52px;height:52px;border-radius:14px;background:var(--green-soft);color:var(--green);
+    display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+  }
+  .hero h1{font-size:24px;font-weight:700;letter-spacing:.01em;}
+  .hero .desc{color:var(--text-2);font-size:14px;margin-top:6px;}
+  .hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:stretch;}
+  .meta-chip{
+    background:var(--primary-soft);border-radius:10px;padding:10px 18px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .meta-chip .k{font-size:11.5px;color:var(--text-3);}
+  .meta-chip .v{font-size:15px;font-weight:700;color:var(--primary);}
+  .meta-chip.green{background:var(--green-soft);}
+  .meta-chip.green .v{color:var(--green);}
+  .score-wrap{flex:1;min-width:240px;background:#fafbff;border:1px solid var(--border);border-radius:10px;padding:10px 18px 14px;}
+  .score-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--text-3);}
+  .score-top b{font-size:18px;color:var(--primary);}
+  .score-bar{height:8px;background:#e9ebf5;border-radius:99px;margin-top:8px;overflow:hidden;}
+  .score-fill{height:100%;width:41.18%;background:linear-gradient(90deg,#6c63e0,#8f86ec);border-radius:99px;}
+
+  /* ---------- Section cards ---------- */
+  .section{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:30px 36px;margin-bottom:22px;
+  }
+  .sec-tag{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+    padding:5px 14px;border-radius:99px;margin-bottom:14px;
+  }
+  .sec-tag.purple{background:var(--primary-soft);color:var(--primary);}
+  .sec-tag.green{background:var(--green-soft);color:var(--green);}
+  .sec-tag.amber{background:var(--amber-soft);color:var(--amber);}
+  .section h2{font-size:19px;font-weight:700;margin-bottom:16px;}
+  .section h3{font-size:15.5px;font-weight:700;margin:26px 0 10px;color:var(--text);}
+  .section h3:first-of-type{margin-top:4px;}
+  .section p{color:var(--text-2);margin-bottom:10px;text-align:justify;}
+  .section p b, .section li b{color:var(--text);}
+  .problem-box{
+    background:#fafbff;border:1px solid var(--border);border-left:3px solid var(--primary);
+    border-radius:10px;padding:16px 20px;margin:12px 0;
+  }
+  .problem-box .t{font-weight:700;color:var(--primary);font-size:14px;margin-bottom:4px;}
+  .problem-box p{margin:0;font-size:14px;}
+  .keypoint{
+    background:var(--primary-soft);border-radius:10px;padding:14px 20px;margin-top:14px;
+    font-size:14px;color:var(--primary-deep);
+  }
+  .keypoint b{color:var(--primary);}
+
+  /* ---------- Evidence chains ---------- */
+  .chain{
+    border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px;
+    background:#fcfcff;
+  }
+  .chain .chain-t{font-weight:700;font-size:15px;color:var(--primary);margin-bottom:10px;display:flex;gap:9px;align-items:center;}
+  .chain .chain-t .num{
+    width:24px;height:24px;border-radius:8px;background:var(--primary);color:#fff;flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;
+  }
+  .chain p{font-size:14px;margin-bottom:6px;}
+  .chain .lab{font-weight:700;color:var(--text);font-size:13.5px;}
+
+  /* ---------- L1/L2/L3 item ---------- */
+  .lv-item{
+    border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:14px;
+  }
+  .lv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
+  .lv-title{font-weight:700;font-size:15px;}
+  .lv-weight{
+    font-size:12px;color:var(--text-3);background:#f3f4fa;border-radius:99px;padding:4px 12px;white-space:nowrap;
+  }
+  .lv-weight b{color:var(--primary);}
+  .kv{font-size:13.5px;margin-bottom:6px;}
+  .kv .lab{font-weight:700;color:var(--text);}
+  .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin:0 2px;}
+  .badge.ok{background:var(--green-soft);color:var(--green);}
+  .badge.no{background:var(--red-soft);color:var(--red);}
+  .badge.mid{background:var(--amber-soft);color:var(--amber);}
+
+  /* ---------- Path B recommendations ---------- */
+  .rec{
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:18px;
+  }
+  .rec-head{
+    display:flex;align-items:center;gap:12px;padding:16px 24px;flex-wrap:wrap;
+  }
+  .rec-head.rec-hi{background:linear-gradient(90deg,#f2f1fd,#fbfbfe);}
+  .rec-head.rec-mid{background:linear-gradient(90deg,#fdf6e9,#fefdf9);}
+  .rec-no{
+    width:28px;height:28px;border-radius:9px;flex-shrink:0;color:#fff;font-weight:700;font-size:14px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .rec-hi .rec-no{background:var(--primary);}
+  .rec-mid .rec-no{background:var(--amber);}
+  .rec-title{font-weight:700;font-size:15.5px;flex:1;min-width:220px;}
+  .prio{font-size:12px;font-weight:700;border-radius:99px;padding:4px 13px;white-space:nowrap;}
+  .prio.hi{background:var(--primary);color:#fff;}
+  .prio.mid{background:var(--amber);color:#fff;}
+  .rec-body{padding:16px 24px 20px;border-top:1px solid var(--border);}
+  .rec-body .blk{margin-bottom:12px;}
+  .rec-body .blk:last-child{margin-bottom:0;}
+  .rec-body .lab{font-weight:700;font-size:13.5px;color:var(--text);display:block;margin-bottom:4px;}
+  .rec-body ul{padding-left:20px;color:var(--text-2);font-size:14px;}
+  .rec-body li{margin-bottom:4px;}
+  .rec-body p{font-size:14px;color:var(--text-2);text-align:justify;margin:0;}
+
+  .toc{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px 30px;margin-bottom:22px;
+  }
+  .toc h2{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .toc-cols{display:flex;gap:20px;flex-wrap:wrap;}
+  .toc-path{
+    flex:1;min-width:300px;border:1px solid var(--border);border-radius:12px;
+    padding:18px 22px;background:#fcfcff;
+  }
+  .toc-path.path-a{border-top:3px solid var(--primary);}
+  .toc-path.path-b{border-top:3px solid var(--green);}
+  .toc-path-title{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  .toc-path-title .chip{
+    font-size:12px;font-weight:700;color:#fff;border-radius:8px;padding:3px 12px;letter-spacing:.02em;
+  }
+  .path-a .toc-path-title .chip{background:var(--primary);}
+  .path-b .toc-path-title .chip{background:var(--green);}
+  .toc-path-title .name{font-size:15px;font-weight:700;color:var(--text);}
+  .toc-path-sub{font-size:12.5px;color:var(--text-3);margin-bottom:12px;}
+  .toc-path ol{padding-left:20px;color:var(--text-2);font-size:14px;}
+  .toc-path li{margin-bottom:7px;}
+  .toc a{color:var(--text-2);text-decoration:none;}
+  .toc a:hover{color:var(--primary);}
+  .footer-note{text-align:center;color:var(--text-3);font-size:12.5px;padding:10px 0 0;}
+
+  /* ---------- Summary ---------- */
+  .summary{
+    background:linear-gradient(135deg,#f3f2fd,#fbfbff);border:1px solid var(--border);
+    border-radius:var(--radius);padding:30px 36px;margin-bottom:22px;
+  }
+  .summary .s-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .summary .s-head .s-ico{
+    width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;
+  }
+  .summary .s-head h2{font-size:20px;font-weight:700;}
+  .summary .s-head .s-sub{font-size:13px;color:var(--text-3);margin-top:2px;}
+  .summary .s-loc{
+    display:flex;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);
+    border-radius:10px;padding:12px 18px;margin-bottom:18px;
+  }
+  .summary .s-loc .lk{font-size:12px;color:var(--text-3);}
+  .summary .s-loc .lv{font-size:14px;font-weight:700;color:var(--text);}
+  .summary .s-loc .item{flex:1;min-width:130px;}
+  .summary .s-sub{margin-top:18px;}
+  .summary .s-sub-h{
+    font-size:14.5px;font-weight:700;color:var(--primary);margin-bottom:8px;
+    display:flex;align-items:center;gap:8px;border-left:3px solid var(--primary);padding-left:10px;
+  }
+  .summary .s-sub-h.green{color:var(--green);border-left-color:var(--green);}
+  .summary ol{padding-left:22px;color:var(--text-2);font-size:14px;}
+  .summary ol li{margin-bottom:8px;text-align:justify;}
+  .summary ol li b,.summary .s-loc b{color:var(--text);}
+  .summary .prio-mini{display:inline-block;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:4px;}
+  .prio-mini.hi{background:var(--primary-soft);color:var(--primary);}
+  .prio-mini.mid{background:var(--amber-soft);color:var(--amber);}
+  .summary .diag-box{
+    background:#fff;border:1px solid var(--border);border-left:3px solid var(--primary);
+    border-radius:10px;padding:14px 18px;margin-top:10px;font-size:14px;color:var(--text);
+  }
+  .summary .diag-box .lab{font-weight:700;color:var(--primary);}
+  .summary .issues{list-style:none;padding-left:0;margin-top:4px;}
+  .summary .issues li{
+    display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:14px;color:var(--text-2);text-align:justify;
+  }
+  .summary .issues li:last-child{border-bottom:none;}
+  .summary .issues .mk{
+    flex-shrink:0;width:22px;height:22px;border-radius:7px;background:var(--primary-soft);color:var(--primary);
+    font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .summary .issues b{color:var(--text);}
+  .summary .dir-head{
+    background:var(--green-soft);color:var(--green);border-radius:10px;padding:10px 16px;
+    font-size:14px;font-weight:700;margin-bottom:10px;
+  }
+  .summary .dir-head span{font-weight:400;color:var(--text-2);}
+  .summary .directions{display:flex;flex-direction:column;gap:10px;}
+  .summary .direction{
+    background:#fff;border:1px solid var(--border);border-radius:10px;padding:13px 17px;
+  }
+  .summary .direction .dl{font-weight:700;color:var(--green);font-size:14.5px;margin-bottom:3px;}
+  .summary .direction .dd{font-size:13.5px;color:var(--text-2);text-align:justify;}
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    .content{padding:22px 18px 60px;}
+    .toc ol{columns:1;}
+    .section,.hero{padding:22px 20px;}
+  }
+
+  .summary .overview{font-size:14px;color:var(--text-2);margin:0 0 12px;text-align:justify;}
+  .summary .overview strong{color:var(--text);}
+  .summary .overview.overall-judgment{margin-top:8px;}
+  .mechanism{margin-top:24px;}
+  .mechanism-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:13px 17px;margin-bottom:9px;}
+  .mechanism-item h4{font-size:14px;color:var(--text);margin-bottom:4px;}
+  .mechanism-item p{font-size:13.5px;color:var(--text-2);text-align:justify;}
+  .value-review{margin-top:24px;}
+  .value-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 17px;margin-bottom:9px;font-size:13.5px;color:var(--text-2);text-align:justify;}
+  .value-item strong,.final-judgment strong{color:var(--text);}
+  .final-judgment{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 17px;font-size:14px;line-height:1.85;text-align:justify;}
+  .lv-source{font-size:12px;color:var(--text-3);background:#f3f4fa;border-radius:99px;padding:4px 12px;white-space:nowrap;}
+  .kb-item .kv{line-height:1.8;}
+  .summary-title{font-size:17px;margin:25px 0 3px;}
+  .click-hint{font-size:12px;color:var(--text-3);margin:0 0 12px;}
+  .acu-list{display:flex;flex-direction:column;gap:14px;}
+  .acu{background:#fff;border:1px solid var(--border);border-radius:12px;padding:19px 21px;}
+  .acu-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+  .acu h4{font-size:16px;line-height:1.5;margin:4px 0 8px;}
+  .acu-judgment{font-size:13.5px;color:var(--text-2);margin:0 0 10px;text-align:justify;}
+  .risk-key{background:var(--red-soft);color:var(--red);border-radius:4px;padding:1px 4px;font-weight:700;}
+  .watch-key{background:var(--amber-soft);color:var(--amber);border-radius:4px;padding:1px 4px;font-weight:700;}
+  .logic-map{display:flex;align-items:stretch;gap:9px;margin:13px 0 3px;}
+  .logic-node{flex:1;min-width:0;background:var(--primary-soft);border:1px solid #dddcf5;border-radius:9px;padding:10px 12px;line-height:1.55;}
+  .logic-node span{display:block;color:var(--primary);font-size:11.5px;font-weight:700;margin-bottom:4px;}
+  .logic-node b{display:block;color:var(--text);font-size:12.5px;font-weight:650;}
+  .logic-arrow{align-self:center;color:var(--primary);font-size:22px;font-weight:700;line-height:1;flex-shrink:0;}
+  .acu-fold{border-top:1px solid var(--border);margin-top:13px;}
+  .acu-fold+.acu-fold{margin-top:0;}
+  .acu-fold summary{cursor:pointer;list-style:none;color:var(--primary);font-size:13.5px;font-weight:700;padding:11px 2px;}
+  .acu-fold summary::-webkit-details-marker{display:none;}
+  .acu-fold summary:after{content:'＋';float:right;}
+  .acu-fold[open] summary:after{content:'－';}
+  .acu-fold .fold-inner{padding:2px 4px 8px;font-size:13.5px;color:var(--text-2);}
+  .acu-fold .fold-inner p{margin:0 0 8px;}
+  .acu-fold a{color:var(--primary);font-weight:700;}
+  .detail-heading{margin:18px 0 13px;padding:0 4px;}
+  .detail-heading h2{font-size:19px;margin:0 0 3px;}
+  .detail-heading p{font-size:13px;color:var(--text-3);margin:0;}
+  .section:has(>.report-fold){padding:0;}
+  .report-fold>summary{cursor:pointer;list-style:none;font-size:17px;font-weight:700;padding:21px 30px;color:var(--text);}
+  .report-fold>summary::-webkit-details-marker{display:none;}
+  .report-fold>summary:after{content:'＋';float:right;color:var(--primary);}
+  .report-fold[open]>summary:after{content:'－';}
+  .report-fold-body{border-top:1px solid var(--border);padding:22px 30px 28px;}
+  .report-fold-body .lv-item:last-child,.report-fold-body .chain:last-child{margin-bottom:0;}
+  .method-note{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;color:var(--text-3);font-size:12px;margin:5px 0 16px;}
+  @media(max-width:900px){.report-fold>summary{padding:17px 19px}.report-fold-body{padding:18px 19px}.acu{padding:17px}}
+  @media(max-width:650px){.logic-map{flex-direction:column;gap:5px}.logic-arrow{transform:rotate(90deg);font-size:19px}.logic-node br{display:none}}
+  /* block2429 markdown overrides */
+  .markdown-report h3{font-size:21px;color:var(--primary-deep);margin:36px 0 13px;padding-top:22px;border-top:1px solid var(--border);line-height:1.5;}
+  .markdown-report h3:first-of-type{margin-top:18px;padding-top:0;border-top:0;}
+  .markdown-report h4{font-size:17px;color:var(--text);margin:25px 0 10px;}
+  .markdown-report h5{font-size:17px;color:var(--primary-deep);margin:26px 0 10px;padding:12px 15px;background:var(--primary-soft);border-radius:8px;line-height:1.5;}
+  .markdown-report p{margin:0 0 12px;color:var(--text-2);text-align:justify;}
+  .markdown-report ul,.markdown-report ol{margin:8px 0 17px;padding-left:23px;color:var(--text-2);}
+  .markdown-report li{margin:5px 0;}
+  .markdown-report strong{color:var(--text);font-weight:700;}
+  .markdown-report .lv-item{background:#fcfcff;}
+  .markdown-report .lv-title{color:var(--primary-deep);margin-bottom:13px;line-height:1.5;}
+  .markdown-report .lv-item p:last-child{margin-bottom:0;}
+  .markdown-report .report-fold-body > p:first-child{margin-bottom:20px;}
+  .markdown-report summary{line-height:1.5;}
+  .summary-report{padding:30px 36px;}
+  .summary-report h3:first-of-type + p{background:#eef0fb;border-left:4px solid var(--primary);padding:16px 20px;border-radius:0 10px 10px 0;font-size:16px;line-height:1.85;text-align:left;}
+  .summary-report h3:first-of-type + p strong{color:var(--primary-deep);font-size:18px;}
+  .summary-report h5 + p{font-size:15px;text-align:left;}
+  .summary-report .planning-label{color:#098b9b;font-weight:800;}
+  .summary-report .hole-fold{border:1px solid var(--border);border-radius:9px;background:#fafbff;margin:12px 0 24px;overflow:hidden;}
+  .summary-report .hole-fold summary{cursor:pointer;color:var(--primary-deep);font-size:13px;font-weight:700;padding:10px 14px;list-style-position:inside;}
+  .summary-report .hole-fold summary:hover{background:var(--primary-soft);}
+  .summary-report .hole-fold-body{border-top:1px solid var(--border);padding:14px 17px 6px;}
+  .summary-report .hole-fold-body p{font-size:13px;text-align:left;}
+  .summary-report .hole-fold-body li{font-size:13px;}
+  .ratio-comparison{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0 24px;}
+  .ratio-group{background:#f8f9fe;border:1px solid var(--border);border-radius:12px;padding:17px;}
+  .ratio-title{font-weight:700;color:var(--text);margin-bottom:13px;}
+  .ratio-title small{display:block;color:var(--text-3);font-size:12px;font-weight:400;}
+  .ratio-row{display:flex;align-items:center;gap:10px;margin:10px 0;}
+  .ratio-row b{width:62px;flex-shrink:0;font-size:12px;color:var(--text-2);}
+  .ratio-bar{height:25px;border-radius:6px;overflow:hidden;display:flex;flex:1;background:#e9ebf5;}
+  .ratio-bar span{display:block;height:100%;}
+  .ratio-commercial{background:#6968d9;}.ratio-public{background:#43a7bd;}.ratio-office{background:#e7a14b;}.ratio-other{background:#aeb4c3;}.ratio-industrial{background:#8893a7;}.ratio-green{background:#55b889;}
+  .ratio-legend{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px!important;color:var(--text-2);margin:13px 0 0!important;text-align:left!important;}
+  .ratio-legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:7px;}
+  .ratio-legend span:first-child{margin-left:0;}
+  @media(max-width:900px){.summary-report{padding:20px;}}
+  @media(max-width:700px){.ratio-comparison{grid-template-columns:1fr;}}
+</style></head><body><div class="main"><div class="content">
+  <div class="hero"><div class="hero-head"><div class="hero-icon">◈</div><div><h1>2429号街坊｜消费体验型城市活力研判报告</h1><p class="desc">街坊自身、800m／2000m／5000m圈层、图谱推荐节点及相似案例。功能配比为图谱推理后的结构参照，具体用地调整须经现状和规划条件核实。</p></div></div><div class="hero-meta"><div class="meta-chip"><span class="k">目标活力类型</span><span class="v">消费体验</span></div><div class="meta-chip green"><span class="k">模型评级</span><span class="v">中潜力</span></div><div class="score-wrap"><div class="score-top"><span>模型评分</span><b>0.43</b></div><div class="score-bar"><div class="score-fill" style="width:43%"></div></div></div></div></div>
+  <section class="section markdown-report summary-report" id="summary"><span class="sec-tag purple">第一部分</span><h2>总体研判与重点更新方向</h2>
+<h3>1. 总体诊断</h3>
+<p><strong>总体结论｜保持商业与体育休闲主导，补强办公联系、内部通行和体验内容。</strong> 街坊商业建筑约13.74万㎡，餐饮、体育休闲、购物三类POI共103个，已有消费体验基础；内部办公建筑为0，路网密度指标2.94低于2000m周边街坊加权均值7.28，文化和生活服务类点位也相对较少。图谱推理指向三个空间与功能穴位，大语言模型补充三个场景穴位，以下逐项给出配置方向及对应的控规调整建议。</p>
+<h3>2. 核心问题｜人群、业态与空间联系</h3>
+<p><strong>人群｜周边有办公和居住供给，街坊内缺少相应的日常使用场景。</strong> 2000m圈层办公建筑约151.92万㎡、居住建筑约339.19万㎡，而街坊内部办公容量为0。宜在消费体验定位下，增加工作日商务服务，并兼顾周边居民的家庭休闲需求。</p>
+<p><strong>业态｜餐饮、购物和体育休闲较集中，文化及便民内容可补足。</strong> 131个有效POI中，餐饮52个、体育休闲30个、购物21个，合计占78.63%；科教文化类3个、生活服务类7个。后续配置重点是提升内容互补性，而非单纯增加同类店铺。</p>
+<p><strong>空间｜外部轨道条件已具备，内部步行接续仍需完善。</strong> 公共交通便利节点已满足，但街坊路网密度指标2.94，低于周边2000m加权均值7.28。宜落实轨道到达口、商业界面和休闲场馆之间的公共步行联系。</p>
+<h3>3. 控规调整与功能配比推荐配方</h3><div class="ratio-comparison" aria-label="2429号街坊现状与推荐功能配比">
+  <div class="ratio-group"><div class="ratio-title">建筑功能面积配比 <small>分母：建筑面积</small></div>
+    <div class="ratio-row"><b>现状</b><div class="ratio-bar"><span class="ratio-commercial" style="width:71%" title="商业 71.0%"></span><span class="ratio-public" style="width:29%" title="公服 29.0%"></span></div></div>
+    <div class="ratio-row"><b>推荐参照</b><div class="ratio-bar"><span class="ratio-commercial" style="width:78.6%" title="商业 78.6%"></span><span class="ratio-office" style="width:19.8%" title="办公 19.8%"></span><span class="ratio-other" style="width:1.6%" title="其他约 1.6%"></span></div></div>
+    <p class="ratio-legend"><span class="ratio-commercial"></span>商业 <span class="ratio-public"></span>公服 <span class="ratio-office"></span>办公 <span class="ratio-other"></span>其他</p>
+  </div>
+  <div class="ratio-group"><div class="ratio-title">建设用地面积配比 <small>分母：用地功能统计范围约12.995万㎡</small></div>
+    <div class="ratio-row"><b>现状</b><div class="ratio-bar"><span class="ratio-industrial" style="width:100%" title="工业用地 100%"></span></div></div>
+    <div class="ratio-row"><b>推荐参照</b><div class="ratio-bar"><span class="ratio-green" style="width:40.3%" title="绿地与开放空间 40.3%"></span><span class="ratio-public" style="width:31.5%" title="公共服务用地 31.5%"></span><span class="ratio-commercial" style="width:24.8%" title="商业服务业用地 24.8%"></span><span class="ratio-other" style="width:3.4%" title="水域及少量居住用地约 3.4%"></span></div></div>
+    <p class="ratio-legend"><span class="ratio-industrial"></span>工业 <span class="ratio-green"></span>绿地与开放空间 <span class="ratio-public"></span>公共服务 <span class="ratio-commercial"></span>商业服务业 <span class="ratio-other"></span>其他</p>
+  </div>
+</div>
+<p><strong>建筑功能｜商业仍为主导，办公为重点补充。</strong> 街坊建筑功能统计中，现状商业建筑137,430㎡（71.0%）、公服相关建筑56,152㎡（29.0%）、办公建筑为0。依据图谱相似案例形成的结构参照，可研究商业78.6%（约152,136㎡）、办公19.8%（约38,351㎡）的复合配置；其余约1.6%为其他建筑功能。推荐值用于比较功能方向，不等同于已核定的开发容量。</p>
+<ul>
+<li>现状建筑：商业71.0%｜公服29.0%｜办公0。</li>
+<li>推荐结构参照：商业78.6%｜办公19.8%｜其他功能约1.6%。</li>
+</ul>
+<p><strong>建设用地｜先核实现状边界，再研究功能校正。</strong> 用地功能统计范围约12.995万㎡，现状按工业用地记录。结构参照包括绿地与开放空间约5.23万㎡、公共管理与服务设施用地约4.10万㎡、商业服务业用地约3.23万㎡，以及少量水域和居住用地；这些数值用于讨论不同功能的空间承载，不直接作为法定控规指标。具体调整应先明确现状场馆、商业及公共服务设施的实际占地与必须保留的范围。</p>
+<ul>
+<li>现状用地：工业用地约12.995万㎡，占本次用地统计范围的100%。</li>
+<li>推荐结构参照：绿地与开放空间40.3%｜公共管理与服务设施用地31.5%｜商业服务业用地24.8%｜水域和少量居住用地合计约3.4%。</li>
+<li>统计口径：建筑功能占比以建筑面积为分母，用地功能占比以建设用地面积为分母，两组数据不得混算。</li>
+</ul>
+<h3>4. 关键穴位与配置方向</h3>
+<h4>4.1 子图推理穴位</h4>
+<h5>1. 商务办公功能补充：形成工作日消费联系</h5>
+<p><strong>关键结论。</strong> 街坊有强商业、餐饮和零售基础，但内部办公建筑为0；2000m圈层办公建筑约151.92万㎡。适量补充办公、会客和商务服务，可使现有餐饮与商业更好承接工作日活动。<strong>核心待补节点：</strong>强办公功能，节点权重8.86。</p>
+<p><strong>配置方向。</strong> 在保持消费体验主导的前提下，研究在适宜建筑中配置灵活办公、商务会客及配套服务，形成办公与餐饮、零售的日常联系。</p>
+<p><strong class="planning-label">控规调整建议。</strong> 核对现状工业用地与实际商业、公服功能的关系，在可调整范围内研究划定商业服务业用地或允许商业、办公复合的地块，明确办公建筑的兼容条件和规模。按图谱结构参照，商业服务业用地约3.23万㎡、办公建筑约3.84万㎡可作为方案测算起点，最终规模以地块边界、保留设施及法定论证为准。</p><details class="hole-fold"><summary>查看推理过程与图谱依据</summary><div class="hole-fold-body"><p><strong>推理过程：</strong> 已有资源基础 → 核心配置问题 → 优化方向与潜在作用。</p>
+<ul>
+<li><strong>已有资源基础：</strong>商业建筑13.74万㎡、餐饮52个POI、购物21个POI；周边2000m办公151.92万㎡。</li>
+<li><strong>核心配置问题：</strong>内部办公容量为0，工作日商务服务与既有商业消费缺少内部功能连接。</li>
+<li><strong>优化方向与潜在作用：</strong>适度引入轻办公与会客空间，带动工作日餐饮、零售及短时休闲的复合使用。</li>
+</ul>
+<p><strong>配方图谱依据：</strong>高密度支持强商业功能与办公复合的空间条件；强商业功能支持零售与餐饮消费场景；办公功能可为餐饮提供工作日活动关联。节点与现状：未满足；内部办公0㎡；周边2000m办公151.92万㎡。参考案例：深业上城、万象天地、海岸城、海上世界。</p></div></details>
+<h5>2. 内部通行网络优化：把轨道到达转为连续消费动线</h5>
+<p><strong>关键结论。</strong> 街坊已有餐饮、购物和体育休闲资源，且公共交通便利；路网密度指标2.94低于周边2000m加权均值7.28，不同场景之间的步行接续仍需加强。<strong>核心待补节点：</strong>较高路网密度，节点权重6.33。</p>
+<p><strong>配置方向。</strong> 增加可穿行的步行路径与出入口联系，串联轨道到达口、商业界面、运动场馆和餐饮节点。</p>
+<p><strong class="planning-label">控规调整建议。</strong> 在地块划分及公共开放空间布局中明确公共步行通道、慢行接口与必要的通行控制要求，保障轨道站点至场馆和商业空间的连续到达；不把增设快速路作为街坊内部的直接配置措施。</p><details class="hole-fold"><summary>查看推理过程与图谱依据</summary><div class="hole-fold-body"><p><strong>推理过程：</strong> 已有资源基础 → 核心配置问题 → 优化方向与潜在作用。</p>
+<ul>
+<li><strong>已有资源基础：</strong>商业建筑13.74万㎡、餐饮52个、购物21个、体育休闲30个POI，公共交通便利。</li>
+<li><strong>核心配置问题：</strong>路网密度指标2.94，主要业态在较大街坊内需要更连续的步行联系。</li>
+<li><strong>优化方向与潜在作用：</strong>增加可步行路径与入口关联，提高购物、运动、餐饮之间的转换便利度。</li>
+</ul>
+<p><strong>配方图谱依据：</strong>较高路网密度有利于商业到达；强商业功能为餐饮和零售提供场景载体；较密路径有助于各商业场景之间短距离转换。节点与现状：未满足；路网密度2.94；周边2000m加权均值7.28。参考案例：万象天地、海上世界。</p></div></details>
+<h5>3. 大街坊内部微循环：细分体验空间</h5>
+<p><strong>关键结论。</strong> 街坊面积约15.34万㎡，整体未达到图谱中的“极小街坊”状态；较大尺度使内部活动更依赖少数主通道。<strong>核心待补节点：</strong>极小街坊，节点权重5.55。</p>
+<p><strong>配置方向。</strong> 通过内部步行微循环、小尺度活动节点和连续商业界面，提高购物、运动、就餐之间的转换便利度。</p>
+<p><strong class="planning-label">控规调整建议。</strong> 在既有街坊边界内细化地块与公共空间组织，统筹可穿行通道、开放节点及沿线界面；必要时将通行和开放要求落实到地块控制条件，不以改变街坊统计边界替代内部空间改善。</p><details class="hole-fold"><summary>查看推理过程与图谱依据</summary><div class="hole-fold-body"><p><strong>推理过程：</strong> 已有资源基础 → 核心配置问题 → 优化方向与潜在作用。</p>
+<ul>
+<li><strong>已有资源基础：</strong>街坊用地约15.34万㎡，强商业功能、餐饮和零售活力已满足。</li>
+<li><strong>核心配置问题：</strong>整体街坊尺度较大，内部场景需要更细密的空间连接。</li>
+<li><strong>优化方向与潜在作用：</strong>构建内部步行微循环和小尺度活动节点，增强业态间的停留与转换。</li>
+</ul>
+<p><strong>配方图谱依据：</strong>极小街坊与强商业功能存在图谱关联；强商业功能支持餐饮及零售活力；小尺度空间分节有助于体验场景相互联系。节点与现状：未满足；街坊面积153,449㎡。参考案例：海岸城、海上世界。</p></div></details>
+<h4>4.2 大语言模型推理穴位</h4>
+<h5>1. 文化休闲与业态多样性协同补充</h5>
+<p><strong>关键结论。</strong> 体育休闲POI有30个，科教文化类仅3个；POI多样性目标仍未满足。文化体验可以增加现有运动和商业空间的活动内容。<strong>推荐节点：</strong>文化休闲活力、POI多样性高；优先级高。</p>
+<p><strong>配置方向。</strong> 在现有商业和文体空间中导入小型展陈、参与式文化体验及主题活动，衔接餐饮与零售。</p>
+<p><strong class="planning-label">控规调整建议。</strong> 在保留必要公共服务设施的基础上，为文化休闲活动配置可进入的公共空间和相容建筑界面；对可兼容的文化体验用途作明确表述，不仅凭POI缺口新增独立文化设施用地。</p><details class="hole-fold"><summary>查看补充推理原因</summary><div class="hole-fold-body"><p><strong>补充推理：</strong></p>
+<ul>
+<li><strong>已有基础：</strong>体育休闲POI30个，能够与餐饮、零售形成活动前后的消费联系。</li>
+<li><strong>需要补充：</strong>科教文化POI仅3个，33个有效POI中类的Shannon指数为3.114，多样性仍处于中位。</li>
+<li><strong>推荐原因：</strong>文化活动可延长运动与购物后的停留，并增加不同客群的体验选择；这一判断补充了子图侧重办公和空间连接的部分。</li>
+</ul></div></details>
+<h5>2. 家庭消费与便民服务的高频场景补充</h5>
+<p><strong>关键结论。</strong> 2000m圈层居住建筑约339.19万㎡，街坊内生活服务POI仅7个；周边居民的顺路消费和家庭活动可形成补充使用场景。<strong>推荐节点：</strong>社区生活活力；优先级中。</p>
+<p><strong>配置方向。</strong> 在购物、餐饮与休闲动线上安排轻量便民服务和家庭体验内容，维持到访型消费定位。</p>
+<p><strong class="planning-label">控规调整建议。</strong> 在商业服务业用地及适宜的公共服务空间中明确便民服务的兼容配置，结合主要入口与公共步行路径布置；不因周边居住供给而直接提出大规模新增住宅用地。</p><details class="hole-fold"><summary>查看补充推理原因</summary><div class="hole-fold-body"><p><strong>补充推理：</strong></p>
+<ul>
+<li><strong>已有基础：</strong>2000m范围居住建筑约339.19万㎡、人口99,415人，街坊已有餐饮POI52个。</li>
+<li><strong>需要补充：</strong>街坊内部生活服务POI仅7个，居民顺路使用的服务相对有限。</li>
+<li><strong>推荐原因：</strong>轻量便民服务与家庭体验可和购物、就餐、运动共用到访路径，补充高频使用场景；这一判断补充了子图未展开的周边居住需求。</li>
+</ul></div></details>
+<h5>3. 运动健康服务与现有休闲资源复合</h5>
+<p><strong>关键结论。</strong> 街坊有运动场馆POI13个、体育休闲POI30个，但医疗健康核心节点未满足；现有运动活动适合延伸体能评估、运动恢复等轻量服务。<strong>推荐节点：</strong>医疗健康核心；优先级中。</p>
+<p><strong>配置方向。</strong> 在运动场馆及相邻商业空间中配置与运动前后活动有关的健康咨询、恢复和服务项目。</p>
+<p><strong class="planning-label">控规调整建议。</strong> 在现有文体及商业功能的兼容范围内安排运动健康服务，核对其设施属性和使用要求；不将模型节点“未满足”直接解释为必须增设大型医疗设施或医疗用地。</p><details class="hole-fold"><summary>查看补充推理原因</summary><div class="hole-fold-body"><p><strong>补充推理：</strong></p>
+<ul>
+<li><strong>已有基础：</strong>运动场馆POI13个、体育休闲POI30个，已形成运动休闲场景。</li>
+<li><strong>需要补充：</strong>医疗健康核心节点未满足，运动前后的相关服务尚可丰富。</li>
+<li><strong>推荐原因：</strong>体能评估、运动恢复与健康咨询可依托现有场馆和商业空间，延伸运动活动的服务链；无需由该节点直接推导大型医疗设施。</li>
+</ul></div></details></section>
+  <div class="detail-heading"><h2>图谱推理与详细证据</h2><p>以下按 L1、L2、L3 展示新报告的逐项研判；点击章节标题可展开或收起。</p></div>
+  <section class="section markdown-report" id="l1"><details class="report-fold"><summary>L1 区位与周边人群条件</summary><div class="report-fold-body"><p>以下保留模型节点与圈层数据，供追溯判断。节点“已满足／未满足”是图谱推荐状态，不等同于控规是否达标。</p>
+<p>2000m圈层公服、办公、居住与商业供给均为已满足，说明区域资源基础已具备；模型中与“高密度中年客群”绑定的复合条件仍为未满足，主要是目标客群密度条件未达到，而非把全部供给资源认定为缺失。优先以中年工作与家庭使用场景的适配提升内部消费承接，5000m权重为0.00的复合节点保留作背景依据。</p><article class="lv-item"><div class="lv-title">L1-01 2000m｜公服文体供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>公服建筑面积289.80万㎡；重大文化设施6处、重点休闲设施6处 ｜ <strong>目标条件：</strong>2000m｜公服文体供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m内公服建筑容量约289.80万㎡，重大文化设施和重点休闲设施各6处；与街坊内30个体育休闲POI叠加，已形成由区域公共活动向商业休闲体验延伸的资源条件。配置重点不是重复建设同类场馆，而是提高现有文体内容与餐饮、购物场景的关联度。</p>
+<p><strong>对应配置方向：</strong>维持公服文体支撑，强化文体活动与商业体验的场景衔接。</p></article>
+<article class="lv-item"><div class="lv-title">L1-02 2000m｜办公供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>办公建筑面积151.92万㎡ ｜ <strong>目标条件：</strong>2000m｜办公供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m范围内办公建筑容量约151.92万㎡，而街坊内办公建筑容量为0。区域办公供给条件已经满足，但其功能与街坊商业之间尚存在空间分工：外部办公提供潜在工作日使用群体，内部餐饮、零售与休闲可承担商务消费承接。</p>
+<p><strong>对应配置方向：</strong>保持区域办公供给优势，优先配置工作日餐饮、会客与短时休闲场景。</p></article>
+<article class="lv-item"><div class="lv-title">L1-03 2000m｜居住供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>居住建筑面积339.19万㎡；人口99,415人 ｜ <strong>目标条件：</strong>2000m｜居住供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m圈层居住建筑容量约339.19万㎡，人口约9.94万人，街坊内部住宅建筑容量为0。这种外部居住、内部商业的分工适合突出到访型而非内部居住配套型消费，宜通过餐饮、家庭休闲与文化体验形成对周边居民的吸引。</p>
+<p><strong>对应配置方向：</strong>维持居住供给支撑，形成工作日与周末兼容的消费体验组合。</p></article>
+<article class="lv-item"><div class="lv-title">L1-04 2000m｜高能级商业供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>商业建筑面积78.93万㎡；购物中心2处 ｜ <strong>目标条件：</strong>2000m｜高能级商业供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>周边2000m商业建筑面积约78.93万㎡、购物中心2处，街坊自身商业建筑约13.74万㎡。现有商业供应能够支撑消费目的地集聚，但内部应突出运动休闲、特色餐饮及体验性业态，形成不同于周边一般商业的场景定位。</p>
+<p><strong>对应配置方向：</strong>保留商业集聚优势，提升体验型业态的差异化与互补程度。</p></article>
+<article class="lv-item"><div class="lv-title">L1-05 5000m｜公服文体供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>公服建筑面积389.65万㎡；重大文化设施23处、重点休闲设施32处 ｜ <strong>目标条件：</strong>5000m｜公服文体供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m内重大文化设施23处、重点休闲设施32处，显示较广域的公共活动资源较丰富。街坊可依托既有体育休闲优势，承接区域活动前后的小型社交、轻餐饮和体验消费，形成广域活动与街坊场景的互补。</p>
+<p><strong>对应配置方向：</strong>围绕广域文体资源强化活动延伸型消费场景。</p></article>
+<article class="lv-item"><div class="lv-title">L1-06 5000m｜办公供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>办公建筑面积327.80万㎡ ｜ <strong>目标条件：</strong>5000m｜办公供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m范围办公建筑容量约327.80万㎡，与2000m的151.92万㎡构成多尺度商务资源基础。街坊不必复制区域办公集群，而应将现有商业面积用于能承接商务会面、短时休憩和工作日餐饮的灵活场景。</p>
+<p><strong>对应配置方向：</strong>强化商务人群可使用的餐饮、会客及休闲服务。</p></article>
+<article class="lv-item"><div class="lv-title">L1-07 5000m｜居住供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>居住建筑面积2559.19万㎡；人口737,914人 ｜ <strong>目标条件：</strong>5000m｜居住供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m人口约73.79万人、居住建筑面积约2559.19万㎡，构成广域潜在生活消费基础。结合街坊内购物、餐饮、体育休闲三个主导功能，应加强复合到访体验，而非单纯扩大生活服务点位。</p>
+<p><strong>对应配置方向：</strong>巩固家庭、社交与休闲联动的目的型消费配置。</p></article>
+<article class="lv-item"><div class="lv-title">L1-08 5000m｜绿色环境供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>绿地面积约275.00万㎡ ｜ <strong>目标条件：</strong>5000m｜绿色环境供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m累计绿地面积约275.00万㎡，且该独立供给节点标记为已满足。绿色环境可为健身、休闲以及周末体验型消费提供外部活动场景，应加强其与商业、体育休闲功能的体验联动，而不是将本节点直接判作绿地不足。</p>
+<p><strong>对应配置方向：</strong>围绕已有广域绿色环境形成户外休闲—餐饮—购物的功能组合。</p></article>
+<article class="lv-item"><div class="lv-title">L1-09 5000m｜高能级商业供给｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>商业建筑面积292.41万㎡；购物中心33处 ｜ <strong>目标条件：</strong>5000m｜高能级商业供给（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m圈层购物中心33处，商业建筑面积约292.41万㎡，表明广域商业可选场景较多。街坊已有强商业功能，应更重视差异化的运动休闲与主题餐饮组合，以特色体验对接广域消费网络。</p>
+<p><strong>对应配置方向：</strong>突出体育休闲和体验型商业特色，避免普通零售同质扩张。</p></article>
+<article class="lv-item"><div class="lv-title">L1-10 2000m｜高密度中年客群｜未满足</div><p><strong>节点权重：</strong>10.00 ｜ <strong>现状：</strong>中年人口1,134人（年龄已知3,127人）；总人口99,415人 ｜ <strong>目标条件：</strong>2000m｜高密度中年客群（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m内年龄已知样本中中年人群1134人，占已知年龄样本36.3%；对应中年人口总量在全域分位处于低位，推荐状态仍未满足。区域办公、居住与商业供给虽已具备，但不能直接等同于高密度中年客群。适宜以现有办公及居住联系为基础，优先强化与中年工作和家庭活动节奏相适配的消费服务。</p>
+<p><strong>对应配置方向：</strong>面向潜在中年工作及家庭人群配置工作日餐饮、社交会客和家庭体验服务。</p></article>
+<article class="lv-item"><div class="lv-title">L1-11 2000m｜高密度中年客群—公服文体供给充足｜未满足</div><p><strong>节点权重：</strong>2.50 ｜ <strong>现状：</strong>中年人口1,134人；公服建筑289.80万㎡；重大文化设施6处 ｜ <strong>目标条件：</strong>2000m｜高密度中年客群—公服文体供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m公服文体供给已满足，重大文化设施6处、重点休闲设施6处；组合节点未满足的核心在于高密度中年客群条件。可把已有文体资源与中年群体偏好的运动、社交和亲子休闲联系起来，提高资源对目标人群的场景适配。</p>
+<p><strong>对应配置方向：</strong>加强运动健身、文化体验与社交餐饮的复合配置。</p></article>
+<article class="lv-item"><div class="lv-title">L1-12 2000m｜高密度中年客群—办公供给充足｜未满足</div><p><strong>节点权重：</strong>2.50 ｜ <strong>现状：</strong>中年人口1,134人；办公建筑151.92万㎡ ｜ <strong>目标条件：</strong>2000m｜高密度中年客群—办公供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m办公建筑约151.92万㎡，独立办公供给节点已满足；复合节点仍未满足，反映需要进一步把潜在工作人群与街坊场景联系起来。街坊现有52个餐饮POI和21个购物POI，可作为商务消费承接基础。</p>
+<p><strong>对应配置方向：</strong>优先强化午间餐饮、商务会面、下班后轻休闲等高频场景。</p></article>
+<article class="lv-item"><div class="lv-title">L1-13 2000m｜高密度中年客群—居住供给充足｜未满足</div><p><strong>节点权重：</strong>2.50 ｜ <strong>现状：</strong>中年人口1,134人；居住建筑339.19万㎡ ｜ <strong>目标条件：</strong>2000m｜高密度中年客群—居住供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m居住建筑容量约339.19万㎡，居住供给已满足。结合街坊内体育休闲30个、餐饮52个POI，已有承接生活消费的场景基础，重点是提升适用于中年家庭、亲子和多人社交活动的消费组合，而非把居住供给重复判为不足。</p>
+<p><strong>对应配置方向：</strong>形成家庭聚餐、运动休闲和周末文化体验的组合。</p></article>
+<article class="lv-item"><div class="lv-title">L1-14 2000m｜高密度中年客群—高能级商业供给充足｜未满足</div><p><strong>节点权重：</strong>2.50 ｜ <strong>现状：</strong>中年人口1,134人；周边购物中心2处；街坊商业建筑13.74万㎡ ｜ <strong>目标条件：</strong>2000m｜高密度中年客群—高能级商业供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>2000m内高能级商业供给已满足，街坊本体也已有较大商业容量。复合目标仍未满足，说明丰富商业资源与特定客群密度之间并非同一条件。应把消费体验的重点放在健康休闲、品质餐饮与社交场景的组织上。</p>
+<p><strong>对应配置方向：</strong>围绕中年工作及家庭活动构建差异化的体验型商业组合。</p></article>
+<article class="lv-item"><div class="lv-title">L1-15 5000m｜高密度中年客群—公服文体供给充足｜未满足</div><p><strong>节点权重：</strong>0.00 ｜ <strong>现状：</strong>中年人口21,318人（年龄已知62,010人）；重大文化设施23处 ｜ <strong>目标条件：</strong>5000m｜高密度中年客群—公服文体供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m年龄已知人口中的中年群体约2.13万人，公服文化资源包含23处重大文化设施。组合节点未满足，但其权重为0.00，应将其作为广域背景而非优先干预项。已有文体资源可以为街坊的主题活动与轻消费提供联动基础。</p>
+<p><strong>对应配置方向：</strong>作为区域协同条件，支持文体活动延伸的主题消费。</p></article>
+<article class="lv-item"><div class="lv-title">L1-16 5000m｜高密度中年客群—办公供给充足｜未满足</div><p><strong>节点权重：</strong>0.00 ｜ <strong>现状：</strong>中年人口21,318人；办公建筑327.80万㎡ ｜ <strong>目标条件：</strong>5000m｜高密度中年客群—办公供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m办公建筑面积约327.80万㎡，办公供给独立节点已满足。组合状态未满足且权重为0.00，其现实意义主要是支持街坊与广域商务场景建立服务分工，不宜作为单独的大规模开发目标。</p>
+<p><strong>对应配置方向：</strong>通过商务会客、餐饮和短时休闲承接广域办公服务。</p></article>
+<article class="lv-item"><div class="lv-title">L1-17 5000m｜高密度中年客群—居住供给充足｜未满足</div><p><strong>节点权重：</strong>0.00 ｜ <strong>现状：</strong>中年人口21,318人；居住建筑2559.19万㎡ ｜ <strong>目标条件：</strong>5000m｜高密度中年客群—居住供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m居住建筑容量约2559.19万㎡，与街坊现有运动、休闲及餐饮供给能够形成潜在联系。但组合节点状态仍未满足、权重为0.00，宜将其定位为广域家庭消费背景条件，并聚焦可直接改善的内部体验场景。</p>
+<p><strong>对应配置方向：</strong>面向广域家庭到访强化运动、休闲与餐饮的一体化体验。</p></article>
+<article class="lv-item"><div class="lv-title">L1-18 5000m｜高密度中年客群—绿色环境供给偏弱｜未满足</div><p><strong>节点权重：</strong>0.00 ｜ <strong>现状：</strong>绿地面积275.00万㎡；独立绿色环境供给为已满足 ｜ <strong>目标条件：</strong>5000m｜高密度中年客群—绿色环境供给偏弱（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>该复合节点包含中年客群和“绿色环境供给偏弱”两个条件，而5000m独立绿色供给已标记满足，绿地累计约275.00万㎡。现状更适合利用广域绿地增强休闲体验，不将“增加绿色供给”作为机械推荐。</p>
+<p><strong>对应配置方向：</strong>加强绿色休闲资源与街坊体育、餐饮、户外消费场景的联系。</p></article>
+<article class="lv-item"><div class="lv-title">L1-19 5000m｜高密度中年客群—高能级商业供给充足｜未满足</div><p><strong>节点权重：</strong>0.00 ｜ <strong>现状：</strong>中年人口21,318人；购物中心33处 ｜ <strong>目标条件：</strong>5000m｜高密度中年客群—高能级商业供给充足（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m购物中心33处，高能级商业独立节点已满足；复合节点权重0.00。街坊若继续以普通零售为主体将与广域商业供给重复，结合自身体育休闲和餐饮优势更适合形成专门化体验内容。</p>
+<p><strong>对应配置方向：</strong>保留主题体验、运动休闲和特色餐饮的差异化配置方向。</p></article>
+<article class="lv-item"><div class="lv-title">L1-20 5000m｜高密度中年客群｜未满足</div><p><strong>节点权重：</strong>0.00 ｜ <strong>现状：</strong>中年人口21,318人；年龄已知人口62,010人 ｜ <strong>目标条件：</strong>5000m｜高密度中年客群（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>5000m范围中年人口约2.13万人，年龄已知人口约6.20万人，绝对规模较2000m更大，但该节点仍未满足且当前权重为0.00。该条件用于判断客群覆盖背景，街坊层面的优化重点应集中在可直接影响的功能配置与体验组织。</p>
+<p><strong>对应配置方向：</strong>将广域中年人群视为潜在服务对象，强化适配其生活节奏的场景。</p></article></div></details></section>
+<section class="section markdown-report" id="l2"><details class="report-fold"><summary>L2 规划设计资源配置</summary><div class="report-fold-body"><p>强商业、强公服和弱居住功能已满足，强办公功能、较高路网密度、极小街坊及快速路有效覆盖等节点未满足。正文保留强办公、路网密度和内部微循环三个子图推理穴位；节点权重用于解释推荐来源，不直接作为用地调整比例。</p><article class="lv-item"><div class="lv-title">L2-01 高密度｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>建筑密度52.65%；容积率0.90 ｜ <strong>目标条件：</strong>高密度（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊建筑密度52.65%、容积率0.90，模型将高密度节点判定为已满足。该条件与强商业功能共同构成较集中的实体商业载体，后续重点在于优化现有空间使用效率及体验场景连接，而非继续提高开发强度。</p>
+<p><strong>对应配置方向：</strong>维持建筑集聚基础，提升现有商业空间内部的功能联动。</p></article>
+<article class="lv-item"><div class="lv-title">L2-02 强商业功能｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>商业建筑面积13.74万㎡；餐饮52个、购物21个POI ｜ <strong>目标条件：</strong>强商业功能（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊商业建筑面积约13.74万㎡，有效POI中餐饮52个、购物21个，已具备较完整的商业及餐饮功能。强商业节点已满足，应从增加容量转向改善购物、休闲、餐饮之间的组合关系，形成更强的目的性和停留体验。</p>
+<p><strong>对应配置方向：</strong>维持强商业基础，强化特色零售、餐饮和休闲体验的协同。</p></article>
+<article class="lv-item"><div class="lv-title">L2-03 弱居住功能｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>居住建筑面积0㎡；周边2000m居住建筑339.19万㎡ ｜ <strong>目标条件：</strong>弱居住功能（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊内部居住建筑容量为0，弱居住节点满足目标。结合周边2000m较大的居住建筑容量，本街坊更适合定位为对外开放的商业、体育休闲和生活体验空间，而非将新增内部住宅当作提升消费活力的优先方式。</p>
+<p><strong>对应配置方向：</strong>保持街坊非居住主导，强化对周边居住客群的体验消费服务。</p></article>
+<article class="lv-item"><div class="lv-title">L2-04 强公服功能｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>公服功能记录面积5.62万㎡；体育休闲POI30个 ｜ <strong>目标条件：</strong>强公服功能（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊公服功能相关建筑面积记录约5.62万㎡，体育休闲POI30个，与商业和餐饮形成较明显的功能组合。强公服节点已满足，应发挥其对休闲、活动参与和消费停留的补充作用，重点改善与商业界面的联系。</p>
+<p><strong>对应配置方向：</strong>维持公服支持，强化公共休闲活动与商业餐饮的场景衔接。</p></article>
+<article class="lv-item"><div class="lv-title">L2-05 强办公功能｜未满足</div><p><strong>节点权重：</strong>8.86 ｜ <strong>现状：</strong>街坊办公建筑面积0㎡；2000m办公建筑151.92万㎡ ｜ <strong>目标条件：</strong>强办公功能（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊内部办公建筑容量为0，而2000m范围办公建筑约151.92万㎡。现有强商业与餐饮零售功能能够承接外部工作人群，但内部缺少办公与商务活动载体，可能使工作日消费场景相对单一。宜在维持消费体验主导的前提下，适度增加商务服务、共享工作或灵活办公功能，并加强与餐饮、会客及零售的联系。</p>
+<p><strong>对应配置方向：</strong>优先补充适量商务办公和商务服务场景，形成办公—餐饮—零售联动。</p></article>
+<article class="lv-item"><div class="lv-title">L2-06 较高路网密度｜未满足</div><p><strong>节点权重：</strong>6.33 ｜ <strong>现状：</strong>街坊路网密度指标2.94；2000m加权均值7.28 ｜ <strong>目标条件：</strong>较高路网密度（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊路网密度指标为2.94，周边2000m街坊路网加权均值7.28；同时街坊用地面积约15.34万㎡。在商业及休闲功能相对集中时，较低路网密度可能降低不同业态之间的步行接续效率。应优先完善可步行通道、入口与内部路径系统，让区域可达性转化为连续的消费动线。</p>
+<p><strong>对应配置方向：</strong>强化内部步行通达与多入口联系，串联餐饮、购物和体育休闲节点。</p></article>
+<article class="lv-item"><div class="lv-title">L2-07 极小街坊｜未满足</div><p><strong>节点权重：</strong>5.55 ｜ <strong>现状：</strong>街坊面积15.34万㎡；边界长度1,859m ｜ <strong>目标条件：</strong>极小街坊（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊面积约15.34万㎡，当前未达到极小街坊目标；但强商业功能和体育休闲资源已经形成聚集。优化重点不是机械改变统计边界，而是在既有街坊内部构建更细密、可穿行的空间单元与短距离体验路径，提升商业界面的连续到达性。</p>
+<p><strong>对应配置方向：</strong>通过内部路径细分和开放式消费节点形成小尺度步行体验。</p></article>
+<article class="lv-item"><div class="lv-title">L2-08 快速路有效覆盖｜未满足</div><p><strong>节点权重：</strong>4.49 ｜ <strong>现状：</strong>快速路相关距离字段11.57km；地铁数量指标3、线路指标1 ｜ <strong>目标条件：</strong>快速路有效覆盖（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>数据中的快速路距离约11.57km，快速路有效覆盖节点未满足；与此同时，街坊地铁数量指标为3、线路数量1，公共交通便利节点已满足。对消费体验型街坊而言，应优先通过轨道交通、步行接驳和内部路径组织提升到访便利，而不是将快速路建设作为直接的场地配方。</p>
+<p><strong>对应配置方向：</strong>优先优化地铁—商业—休闲的连续接驳，补充区域多方式到访联系。</p></article></div></details></section>
+<section class="section markdown-report" id="l3"><details class="report-fold"><summary>L3 场景导入与业态运营</summary><div class="report-fold-body"><p>文体娱乐、零售商业、餐饮与公共交通便利四项节点已满足；文化休闲、生活服务和运动健康等未满足项用于补充已有商业与运动场景。正文保留三个大语言模型推理穴位，并将其转写为与相应空间相适配的配置建议。</p><article class="lv-item"><div class="lv-title">L3-01 文体娱乐活力｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>体育休闲POI30个，其中运动场馆13个、娱乐场所5个 ｜ <strong>目标条件：</strong>文体娱乐活力（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊体育休闲类POI30个，其中运动场馆13个、娱乐场所5个，文体娱乐活力已满足。该资源能与餐饮、零售形成不同活动前后的消费联系，应强化体验组合而非简单增加同类文体点位。</p>
+<p><strong>对应配置方向：</strong>维持体育娱乐优势，强化运动—餐饮—购物的串联体验。</p></article>
+<article class="lv-item"><div class="lv-title">L3-02 零售商业活力｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>购物POI21个；商业建筑13.74万㎡ ｜ <strong>目标条件：</strong>零售商业活力（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊购物服务POI21个、商业建筑面积约13.74万㎡，零售活力已满足。零售业态可与体育休闲及餐饮组合发展，重点在于特色商品、体验零售和主题消费内容与现有活动的关联。</p>
+<p><strong>对应配置方向：</strong>保留零售供给，重点强化体验型与场景关联型零售。</p></article>
+<article class="lv-item"><div class="lv-title">L3-03 餐饮活力｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>餐饮POI52个，包括中餐厅12个、冷饮店12个、外国餐厅10个 ｜ <strong>目标条件：</strong>餐饮活力（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>餐饮POI52个，涵盖中餐、冷饮、咖啡、外国餐厅与快餐等类型，活力节点已满足。结合体育休闲30个、购物21个POI，餐饮可承担运动后补给、家庭聚餐和社交停留等不同角色，重要的是优化时段与体验场景组合。</p>
+<p><strong>对应配置方向：</strong>维持多元餐饮优势，强化运动休闲及家庭社交餐饮组合。</p></article>
+<article class="lv-item"><div class="lv-title">L3-04 公共交通便利｜已满足</div><p><strong>节点权重：</strong>未单列 ｜ <strong>现状：</strong>地铁数量指标3、线路1；交通设施类POI10个 ｜ <strong>目标条件：</strong>公共交通便利（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊地铁数量指标为3、线路指标为1，交通设施类POI10个，公共交通便利节点已满足。结合较大街坊尺度与较低路网密度，交通优势应通过内部步行组织和入口联系传递到各类体验业态。</p>
+<p><strong>对应配置方向：</strong>重点完善轨道到达口与主要消费体验场景之间的步行接续。</p></article>
+<article class="lv-item"><div class="lv-title">L3-05 POI密度_个每平方公里_高｜未满足</div><p><strong>节点权重：</strong>0.89 ｜ <strong>现状：</strong>853.70个/km²；全域百分位59.17；三分位“中” ｜ <strong>目标条件：</strong>POI密度_个每平方公里_高（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊有效POI131个、密度853.70个/km²，处于全域约59.17百分位，三分位“中”。在已有商业、餐饮和休闲功能基础上，提升密度不宜通过同类点位堆积实现，而应增加与主导场景互补的轻量服务和体验触点。</p>
+<p><strong>对应配置方向：</strong>围绕主要消费动线补充高关联度服务与体验业态，提高有效功能节点密度。</p></article>
+<article class="lv-item"><div class="lv-title">L3-06 商贸市场｜未满足</div><p><strong>节点权重：</strong>0.89 ｜ <strong>现状：</strong>购物POI21个；零售活力已满足 ｜ <strong>目标条件：</strong>商贸市场（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊已有21个购物POI与较大的商业面积，普通零售并非核心空白。商贸市场目标未满足，适宜探索与体育、文化休闲及餐饮匹配的主题集市、特色展售和短时消费活动，拓展零售的场景性和体验性。</p>
+<p><strong>对应配置方向：</strong>补充主题化、体验型商贸展售场景，形成与现有零售的分工。</p></article>
+<article class="lv-item"><div class="lv-title">L3-07 文化休闲活力｜未满足</div><p><strong>节点权重：</strong>0.89 ｜ <strong>现状：</strong>体育休闲POI30个；科教文化POI3个 ｜ <strong>目标条件：</strong>文化休闲活力（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊已有体育休闲POI30个，但科教文化服务类POI仅3个；文体娱乐活力满足而文化休闲活力未满足，说明现有活动组合偏向运动娱乐。可发挥运动休闲和商业空间优势，嵌入展览、创意体验、轻文化活动等内容，丰富停留和重复到访动机。</p>
+<p><strong>对应配置方向：</strong>补充文化体验与活动内容，形成运动、文化、餐饮三类场景联动。</p></article>
+<article class="lv-item"><div class="lv-title">L3-08 医疗健康核心｜未满足</div><p><strong>节点权重：</strong>0.70 ｜ <strong>现状：</strong>有效POI131个；现有POI分类未列医疗健康服务类 ｜ <strong>目标条件：</strong>医疗健康核心（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊已有13个运动场馆POI和较多休闲功能，能够为健康相关消费提供场景基础；当前医疗健康核心节点未满足。更合理的方向是围绕健身、运动恢复、健康咨询等轻量服务形成复合业态，而非直接导向新增大型医疗设施。</p>
+<p><strong>对应配置方向：</strong>发展与运动休闲相互支持的健康服务及运动恢复场景。</p></article>
+<article class="lv-item"><div class="lv-title">L3-09 新能源补能站点｜未满足</div><p><strong>节点权重：</strong>0.70 ｜ <strong>现状：</strong>交通设施POI10个；补能类节点标记未满足 ｜ <strong>目标条件：</strong>新能源补能站点（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>公共交通便利已满足、交通设施类POI10个，说明街坊有基础的交通服务条件。新能源补能站点尚未满足，可以作为停车与短时等待活动的补充服务功能，与餐饮、购物场景形成复合停留条件，但优先级应低于直接影响消费体验的核心场景。</p>
+<p><strong>对应配置方向：</strong>在现有交通服务体系中补充适度新能源补能与短时停留配套。</p></article>
+<article class="lv-item"><div class="lv-title">L3-10 社区生活活力｜未满足</div><p><strong>节点权重：</strong>0.68 ｜ <strong>现状：</strong>生活服务POI7个；2000m居住建筑339.19万㎡ ｜ <strong>目标条件：</strong>社区生活活力（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊生活服务类POI7个，而2000m范围内居住建筑容量约339.19万㎡、人口约9.94万人；生活服务供给与外部居住资源具有潜在互补空间。宜重点配置能与购物、餐饮顺路使用的便民服务及家庭日常场景，形成体验消费之外的高频使用触点。</p>
+<p><strong>对应配置方向：</strong>补充与家庭消费动线结合的便民生活服务和复合消费场景。</p></article>
+<article class="lv-item"><div class="lv-title">L3-11 POI多样性_Shannon_高｜未满足</div><p><strong>节点权重：</strong>0.65 ｜ <strong>现状：</strong>Shannon指数3.114；33个有效中类；全域百分位63.96 ｜ <strong>目标条件：</strong>POI多样性_Shannon_高（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊拥有33个有效POI中类，Shannon多样性指数3.114、全域百分位约63.96；餐饮、体育休闲、购物合计103个，占全部POI的78.63%。多样性目标未满足，重点在于补齐文化、社区服务、健康与商务体验的互补类别，而非同类店铺的数量扩张。</p>
+<p><strong>对应配置方向：</strong>优化业态组合，引入与主导三类业态互补的体验和服务类别。</p></article>
+<article class="lv-item"><div class="lv-title">L3-12 商务办公活力｜未满足</div><p><strong>节点权重：</strong>0.54 ｜ <strong>现状：</strong>街坊办公建筑0㎡、公司企业POI2个；2000m办公151.92万㎡ ｜ <strong>目标条件：</strong>商务办公活力（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊内办公容量为0、公司企业类POI2个，而2000m周边办公容量约151.92万㎡。当前商业餐饮能够吸引周边工作人群，但商务办公与消费场景之间的内部联系尚弱。宜引入轻办公、联合会客和商务服务等可与现有餐饮零售互补的内容。</p>
+<p><strong>对应配置方向：</strong>在现有商业载体中适度增强共享办公、商务会客和商务服务场景。</p></article>
+<article class="lv-item"><div class="lv-title">L3-13 高品质居住核心｜未满足</div><p><strong>节点权重：</strong>0.38 ｜ <strong>现状：</strong>街坊居住建筑0㎡；2000m居住建筑339.19万㎡ ｜ <strong>目标条件：</strong>高品质居住核心（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊弱居住功能已满足，内部居住建筑容量为0；周边2000m居住建筑约339.19万㎡。相比将本街坊转向住宅核心，更合理的是发挥已有外部居住资源，形成面向居民的高品质休闲、消费和家庭服务场景。该节点可作为低优先级的配置参考。</p>
+<p><strong>对应配置方向：</strong>保留消费体验主导，以家庭生活服务和品质休闲承接周边居住需求。</p></article>
+<article class="lv-item"><div class="lv-title">L3-14 产研基地｜未满足</div><p><strong>节点权重：</strong>0.27 ｜ <strong>现状：</strong>街坊工业与办公建筑容量均0㎡；2000m工业建筑169.17万㎡ ｜ <strong>目标条件：</strong>产研基地（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊内部工业与办公容量均为0，2000m工业建筑容量约169.17万㎡，体现区域存在产业功能基础。产研基地节点未满足，但对消费体验型街坊而言，优先配置与产业人群关联的展示、交流和轻商务服务，比独立引入大体量研发设施更贴合现有商业功能。</p>
+<p><strong>对应配置方向：</strong>探索轻量产业展示与商务交流场景，服务区域产业办公人群。</p></article>
+<article class="lv-item"><div class="lv-title">L3-15 酒店商旅核心｜未满足</div><p><strong>节点权重：</strong>0.18 ｜ <strong>现状：</strong>住宿服务POI1个；餐饮52个、购物21个 ｜ <strong>目标条件：</strong>酒店商旅核心（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊住宿服务POI1个，餐饮与购物合计73个，说明商旅住宿与消费配套之间存在一定配置差异。结合周边办公及广域商业资源，适宜优先补充商务短停和旅客服务触点，并维持对核心消费业态的资源倾斜。</p>
+<p><strong>对应配置方向：</strong>完善商旅接待、临时会客与休息服务，增强商务消费承接。</p></article>
+<article class="lv-item"><div class="lv-title">L3-16 政务与公共服务窗口｜未满足</div><p><strong>节点权重：</strong>0.09 ｜ <strong>现状：</strong>街坊公服相关建筑面积5.62万㎡；现有POI未显示专门政务窗口 ｜ <strong>目标条件：</strong>政务与公共服务窗口（未提供数值阈值）</p>
+<p><strong>综合推荐理由：</strong>街坊公服功能相关建筑面积约5.62万㎡，但政务与公共服务窗口节点未满足。相较独立建设大规模政务设施，可优先考虑与商业和日常服务兼容的轻量公共服务触点，为居民与来访者提供顺路办理、咨询或便民支持。</p>
+<p><strong>对应配置方向：</strong>适度补充便民公共服务触点，增强综合服务便利性。</p></article></div></details></section>
+  <div class="method-note"><p><strong>数据口径与对应关系。</strong> 推荐CSV模型评分为0.43（中潜力），街坊表另有“消费体验_0到1”0.4118，属于不同字段。街坊表面积约153,449㎡，用地功能统计范围约129,950㎡，两者边界关系需在控规调整前核实。建筑配比现状以商业137,430㎡和公服56,152㎡为基础；推荐建筑结构仍含少量其他功能。各圈层指标按对应累计口径列示，不相加；年龄比例仅针对年龄已知样本。推荐配比与控规建议均为研究判断，不能替代现行法定控规。</p></div><div class="footer-note">Urban Vitality AI · 城市活力与空间更新 · 2429号街坊</div>
+</div></div></body></html>

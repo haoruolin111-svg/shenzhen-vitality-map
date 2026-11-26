@@ -1,0 +1,38 @@
+.potential-task-workspace .assessment-layout{grid-template-columns:minmax(0,1.8fr) minmax(345px,1fr);align-items:start;gap:18px}
+.assessment-spatial-card{overflow:hidden;min-height:660px}
+.potential-task-workspace .assessment-spatial-card .map-wrap{min-height:625px}
+.assessment-map .map-canvas{top:55px}
+.assessment-map .map-filter-tabs{position:absolute;z-index:3;top:0;left:0;right:0;min-height:55px;display:flex;align-items:center;gap:4px;padding:8px 7px;background:#fff;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-bottom:1px solid #e1e7f0}
+.assessment-map .map-filter-tabs::-webkit-scrollbar{display:none}
+.map-filter-tabs button{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:32px;padding:7px 6px;border:1px solid #cad5e6;border-radius:5px;background:#fff;color:#4f617f;font-size:10px;cursor:pointer}
+.map-filter-tabs button.active{background:#18243d;color:#fff;border-color:#18243d}
+.map-filter-tabs button i{width:9px;height:9px;border-radius:50%;flex:none}
+.assessment-map .map-tools{top:70px}
+.assessment-map .map-current{bottom:14px}
+.assessment-spatial-card .map-info{border-top:1px solid #e7edf5}
+.assessment-summary-card{padding:16px;min-width:0}
+.assessment-summary-heading{display:flex;align-items:center;gap:10px;min-height:40px;margin-bottom:15px}
+.assessment-summary-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8eabf5;border-radius:5px;color:#3158d6;background:#f8faff}
+.assessment-summary-heading b{display:block;color:#2852c6;font-size:13px;font-weight:600}
+.assessment-summary-heading small{display:block;margin-top:4px;color:#8c9db7;font-size:10px}
+.assessment-type-list{display:flex;flex-direction:column;gap:8px}
+.assessment-type-row{display:flex;align-items:center;gap:7px;min-height:48px;padding:7px 10px;border:1px solid #dce4ee;border-radius:5px;background:#f8f9fb}
+.assessment-type-name{color:#26344b;font-size:12px;white-space:nowrap}
+.assessment-grade{padding:3px 6px;border-radius:3px;white-space:nowrap;font-size:10px;line-height:1.2}
+.assessment-grade.high{color:#139660;background:#eafbf1;border:1px solid #9be7bc}
+.assessment-grade.medium{color:#be791b;background:#fff5dc;border:1px solid #f7d281}
+.assessment-grade.low{color:#758498;background:#edf1f5;border:1px solid #d5dde8}
+.assessment-score{margin-left:auto;color:#516b96;font-size:11px;white-space:nowrap}
+.assessment-generate{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:29px;padding:5px 8px;border-radius:4px;background:#2857db;color:#fff;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer}
+.assessment-generate:hover{background:#1948c6}
+.assessment-unavailable{display:inline-flex;align-items:center;justify-content:center;flex:none;width:76px;color:#8fa0b9;font-size:12px}
+.assessment-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:225px;border:1px dashed #d9e2ef;border-radius:6px;color:#8699b6;text-align:center;padding:24px}
+.assessment-empty b{font-size:13px;color:#607596}
+.assessment-empty p{font-size:11px;line-height:1.8}
+.assessment-report-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:15px;padding:9px;color:#5975aa;border:1px solid #dce5f2;border-radius:5px;background:#fff;font-size:11px;cursor:pointer}
+.assessment-report-link:hover{background:#f5f8ff}
+@media(max-width:1120px){.potential-task-workspace .assessment-layout{grid-template-columns:minmax(0,1fr) 345px;gap:14px}.assessment-type-row{flex-wrap:wrap}.assessment-score{margin-left:auto}}
+@media(max-width:1000px){.potential-task-workspace .assessment-layout{grid-template-columns:1fr}.assessment-spatial-card{min-height:470px}.potential-task-workspace .assessment-spatial-card .map-wrap{min-height:440px}.assessment-summary-card{width:100%}.assessment-type-row{flex-wrap:nowrap}}
+@media(max-width:600px){.assessment-type-row{flex-wrap:wrap}.assessment-unavailable{width:76px}.assessment-map .map-filter-tabs{gap:5px}.map-filter-tabs button{font-size:10px;padding:6px 8px}}
+
+.assessment-example{margin-top:12px}

@@ -1,3 +1,9 @@
+# 访客自带 Key 在线研判
+
+新版位于 [visitor](visitor/README.md)。在线地址：https://haoruolin111-svg.github.io/shenzhen-vitality-map/ 。打开后点击“配置我的 Key”，费用由访客自己的智谱账号承担。
+
+---
+
 <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>

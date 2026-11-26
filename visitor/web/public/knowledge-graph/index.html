@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>
+    const networkFetch = window.fetch.bind(window);
+    let caseDetails;
+    window.fetch = async (input, options) => {
+      const u = new URL(input, location.href);
+      if (u.origin === location.origin && u.pathname.startsWith('/api/')) {
+        if (options?.method && options.method !== 'GET') return new Response(JSON.stringify({detail:'在线访客版支持图谱查询；案例更新请使用本机版。'}),{status:405,headers:{'Content-Type':'application/json'}});
+        const name=u.pathname.slice(5);
+        if(name==='case-detail') { caseDetails ||= networkFetch('./data/case-details.json').then(r=>r.json()); const all=await caseDetails; const result=all[u.searchParams.get('name')]; return new Response(JSON.stringify(result||{detail:'未找到该案例'}),{status:result?200:404,headers:{'Content-Type':'application/json'}}); }
+        if(!['original-graph','initial-graph','weights'].includes(name)) return new Response('{}',{status:404});
+        return networkFetch('./data/'+name+'.json');
+      }
+      return networkFetch(input,options);
+    };
+    document.addEventListener('DOMContentLoaded',()=>{ const input=document.getElementById('csvInput');if(input){input.disabled=true;const label=input.previousElementSibling;if(label){label.textContent='访客版 · 图谱查询';label.title='案例上传和重新赋权保留在本机版';label.style.pointerEvents='none';}} });
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深圳城市活力配方知识图谱</title>
+    <script src="echarts.min.js"></script>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --border: #e6eaf1;
+            --text: #1f2937;
+            --text-2: #64748b;
+            --text-3: #94a3b8;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --danger: #dc2626;
+            --radius: 10px;
+            --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+            --shadow-lg: 0 10px 30px rgba(15,23,42,.12);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+        header { background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); padding: 0 20px; height: 60px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .brand .logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+        .brand h1 { font-size: 15px; margin: 0; color: #0f172a; font-weight: 700; letter-spacing: .2px; }
+        .brand .sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+        .h-sep { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 13px; color: var(--text); transition: all .15s; white-space: nowrap; }
+        .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(37,99,235,.3); }
+        .btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+        .btn.ghost { background: var(--primary-soft); border-color: #dbeafe; color: var(--primary); }
+        .btn.ghost:hover { background: #dbeafe; }
+        .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+        .file-hidden { display: none; }
+        .field-label { font-size: 12px; color: var(--text-2); font-weight: 600; margin-bottom: 4px; }
+        select, .text-input { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: var(--surface); color: var(--text); outline: none; transition: border .15s; }
+        select:focus, .text-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+        #status { margin-left: auto; font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 6px; flex-shrink: 0; max-width: 260px; }
+        #status .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+        #status.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
+        #status.error .dot { background: var(--danger); }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+        main { display: flex; height: calc(100vh - 60px); }
+        #total-panel, #case-panel { flex: 1; min-width: 380px; position: relative; display: flex; flex-direction: column; }
+        #total-panel { background: var(--surface); }
+        #case-panel { border-left: 1px solid var(--border); background: var(--surface); }
+        .panel-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+        .panel-title { font-weight: 700; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+        .panel-title .badge { font-size: 11px; color: var(--text-2); font-weight: 500; background: #f1f5f9; padding: 1px 8px; border-radius: 10px; }
+        .chart { width: 100%; flex: 1; min-height: 0; }
+        #case-details { padding: 16px; font-size: 13px; line-height: 1.7; max-height: 320px; overflow-y: auto; border-bottom: 1px solid var(--border); background: #fbfcfe; }
+        .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 5px 0; border-bottom: 1px dashed #eef1f6; gap: 12px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-row .k { color: var(--text-2); flex-shrink: 0; }
+        .detail-row .v { text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; margin-right: 4px; font-weight: 500; }
+        .sec-title { margin: 14px 0 6px; font-weight: 700; font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: .4px; }
+        .sec-title:first-child { margin-top: 0; }
+        .sec-title::before { content: ''; width: 3px; height: 13px; border-radius: 2px; background: var(--primary); }
+        .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-3); font-size: 14px; gap: 8px; }
+        .empty .ico { font-size: 32px; opacity: .5; }
+        .btn.tab { padding: 7px 16px; border-radius: 0; border: 1px solid var(--border); background: #f8fafc; color: var(--text-2); font-weight: 600; font-size: 13px; }
+        .btn.tab:first-child { border-radius: 8px 0 0 8px; }
+        .btn.tab:last-child { border-radius: 0 8px 8px 0; border-left: none; }
+        .btn.tab.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+        .btn.tab:not(.active):hover { background: #e8edf5; }
+        #spinner { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,.97); padding: 22px 36px; border-radius: 14px; box-shadow: var(--shadow-lg); display: none; z-index: 200; text-align: center; }
+        #spinner .spin { width: 28px; height: 28px; border: 3px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; margin: 0 auto 12px; animation: rot .8s linear infinite; }
+        @keyframes rot { to { transform: rotate(360deg); } }
+        #spinner .txt { font-size: 13px; color: var(--text-2); }
+        .toolbar-group { display: flex; align-items: center; gap: 8px; }
+        .toolbar-label { font-size: 11px; color: var(--text-3); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; margin-right: 2px; }
+        .search-wrap { position: relative; display: flex; align-items: center; gap: 4px; }
+        .search-wrap .text-input { padding-left: 30px; }
+        .search-wrap .mag { position: absolute; left: 9px; color: var(--text-3); font-size: 13px; pointer-events: none; }
+        .btn.icon { padding: 8px 10px; }
+        .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .btn.danger:hover { background: #b91c1c; border-color: #b91c1c; }
+        .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px; }
+        #total-panel .panel-head { flex-wrap: wrap; }
+        #caseGraphControls { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+        #weightGraphControls { margin-left: auto; }
+        #weightTypeFilter { min-width: 168px; padding: 5px 10px; border-radius: 4px; border-color: #cbd5e1; color: #475569; font-weight: 600; }
+        .case-dropdown { position: relative; font-size: 12px; color: #475569; }
+        .case-dropdown .anchor { min-width: 168px; padding: 5px 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; color: #475569; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .case-dropdown .anchor::after { content: '▼'; margin-left: 8px; font-size: 10px; }
+        .case-dropdown .items { display: none; position: absolute; top: calc(100% + 5px); right: 0; width: 270px; max-height: min(420px, 65vh); overflow-y: auto; z-index: 120; padding: 10px; margin: 0; list-style: none; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 8px 16px rgba(0,0,0,.1); }
+        .case-dropdown.visible .items { display: block; }
+        .case-dropdown .items li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; cursor: pointer; }
+        .case-dropdown .items label { display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; }
+        .case-dropdown .items input { margin: 0; accent-color: #3b82f6; }
+        .case-dropdown .group-header-item { background: #f8fafc; padding: 4px 6px; border-radius: 4px; margin-top: 10px; margin-bottom: 4px; font-weight: 700; }
+        .case-dropdown .child-case-item { padding-left: 22px; }
+        .case-dropdown .child-case-item:hover { background: #f1f5f9; border-radius: 4px; }
+        .edge-label-control { display: flex; align-items: center; gap: 4px; white-space: nowrap; color: #64748b; font-size: 12px; cursor: pointer; }
+        .edge-label-control input { margin: 0; accent-color: #3b82f6; }
+        #caseLegend { display: none; position: absolute; top: 108px; left: 12px; width: 205px; max-height: min(520px, 75vh); overflow-y: auto; z-index: 90; padding: 12px; background: rgba(255,255,255,.96); border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,.06); }
+        #caseLegend.visible { display: block; }
+        .legend-title { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 5px; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 4px; padding: 4px 6px; font-size: 12px; color: #475569; border-radius: 4px; }
+        .legend-item.clickable { cursor: pointer; }
+        .legend-item.clickable:hover { background: #e2e8f0; }
+        .legend-item.inactive { opacity: .3; filter: grayscale(100%); }
+        .node-symbol { width: 14px; height: 14px; border-radius: 50%; margin-right: 10px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); box-sizing: content-box; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="logo">图</div>
+        <div>
+            <h1>深圳城市活力配方知识图谱</h1>
+            <div class="sub">案例图谱 · 权重图谱</div>
+        </div>
+    </div>
+
+    <div class="h-sep"></div>
+
+    <!-- 视图切换 -->
+    <div class="toolbar-group">
+        <span class="toolbar-label">视图</span>
+        <button id="tabOriginal" class="btn tab active">案例图谱</button>
+        <button id="tabTotal" class="btn tab">权重图谱</button>
+    </div>
+
+    <div class="h-sep"></div>
+
+    <!-- 数据导入 -->
+    <div class="toolbar-group">
+        <span class="toolbar-label">数据导入</span>
+        <a class="btn" id="templateLink" href="./data/upload_template.csv" title="下载 CSV 模板">⬇ 模板</a>
+        <label class="btn ghost" for="csvInput" title="上传新案例 CSV">＋ 上传案例</label>
+        <input id="csvInput" class="file-hidden" type="file" accept=".csv">
+        <button id="addBtn" class="btn primary" disabled>加入并更新图谱</button>
+    </div>
+
+    <div class="h-sep"></div>
+
+    <!-- 案例定位 -->
+    <div class="toolbar-group">
+        <span class="toolbar-label">定位</span>
+        <div class="search-wrap">
+            <span class="mag">🔍</span>
+            <input id="searchInput" class="text-input" list="caseList" placeholder="搜索案例名称…" style="width:180px;">
+            <datalist id="caseList"></datalist>
+        </div>
+        <button id="searchBtn" class="btn">定位</button>
+        <button id="searchClear" class="btn icon" title="取消定位">✕</button>
+    </div>
+
+    <span id="status"><span class="dot"></span><span id="statusText">就绪</span></span>
+</header>
+
+<main>
+    <div id="total-panel">
+        <div class="panel-head">
+            <span class="panel-title"><span id="leftTitle">案例图谱</span> <span class="badge" id="leftBadge"></span></span>
+            <div id="caseGraphControls">
+                <div id="caseDropdown" class="case-dropdown">
+                    <button type="button" class="anchor" id="caseFilterAnchor" aria-expanded="false">筛选案例与类别</button>
+                    <ul class="items" id="caseFilterList"></ul>
+                </div>
+                <label class="edge-label-control"><input type="checkbox" id="edgeLabelToggle">边文字显示</label>
+                <button type="button" class="btn" id="legendToggle">图例</button>
+            </div>
+            <div id="weightGraphControls" style="display:none;">
+                <select id="weightTypeFilter" aria-label="筛选权重图谱类型" title="筛选权重图谱类型">
+                    <option value="all">所有类型</option>
+                    <option value="市井烟火">市井烟火</option>
+                    <option value="消费体验">消费体验</option>
+                    <option value="产城融合">产城融合</option>
+                    <option value="公共休闲">公共休闲</option>
+                </select>
+            </div>
+        </div>
+        <div id="caseLegend" class="visible"><div class="legend-title">节点类别 (点击可隐藏) 💡</div><div id="nodeLegend"></div><div style="height:12px"></div><div class="legend-title">关系线</div><div id="edgeLegend"></div></div>
+        <div id="totalChart" class="chart"></div>
+    </div>
+    <div id="case-panel">
+        <div class="panel-head">
+            <span class="panel-title">案例详情 <span class="badge" id="rightBadge"></span></span>
+            <span style="display:flex;gap:0;margin-left:auto;">
+                <button id="rightTabGraph" class="btn tab" style="padding:5px 14px;border-radius:6px 0 0 6px;">图谱</button>
+                <button id="rightTabChanges" class="btn tab" style="padding:5px 14px;border-radius:0 6px 6px 0;border-left:none;">权重更新明细</button>
+            </span>
+        </div>
+        <div id="case-details">
+            <div class="empty"><span class="ico">📄</span>点击左侧案例节点查看详情</div>
+        </div>
+        <div id="caseChart" class="chart"></div>
+        <div id="weightChangesPanel" style="display:none;flex:1;overflow-y:auto;padding:16px;font-size:13px;">
+            <div class="empty" style="height:100%;"><span class="ico">📊</span>加入新案例后，这里会展示权重变化明细</div>
+        </div>
+    </div>
+</main>
+
+<div id="spinner"><div class="spin"></div><div class="txt" id="spinnerText">计算中…</div></div>
+
+<script>
+const moduleColors = {
+    "功能容量": "#b19cd9",
+    "其他基础条件": "#8fbc8f",
+    "圈层需求": "#f08080",
+    "圈层供给": "#6ea8fe",
+    "圈层供需匹配加分": "#afd4df",
+    "功能业态": "#f6c0ce",
+};
+const categoryColors = {
+    "市井烟火": "#f59e0b",
+    "消费体验": "#ef4444",
+    "产城融合": "#8b5cf6",
+    "公共休闲": "#10b981",
+};
+
+const totalChart = echarts.init(document.getElementById('totalChart'));
+const caseChart = echarts.init(document.getElementById('caseChart'));
+let currentCase = null;
+let originalData = null;   // 案例图谱数据（44 案例）
+let totalData = null;      // 总权重图谱
+let viewMode = 'original'; // 默认先看原版案例图谱
+
+// When previewed through a static proxy (different port), fall back to the real backend origin.
+const API_BASE = '';
+
+function showSpinner(v) { document.getElementById('spinner').style.display = v ? 'block' : 'none'; }
+function setSpinnerText(t) { document.getElementById('spinnerText').innerText = t; }
+function setStatus(t, kind) {
+    document.getElementById('statusText').innerText = t;
+    const s = document.getElementById('status');
+    s.classList.toggle('busy', kind === 'busy');
+    s.classList.toggle('error', kind === 'error');
+}
+
+function commonOption(title) {
+    return {
+        tooltip: { formatter: p => {
+            if (p.dataType === 'edge') {
+                const e = p.data || {};
+                return [e.value || e.relationship || '', e.scale ? `尺度：${e.scale}` : '',
+                    e.weight ? `权重：${e.weight}` : '', e.sourceField ? `来源字段：${e.sourceField}` : '',
+                    e.status ? `状态：${e.status}` : ''].filter(Boolean).join('<br/>');
+            }
+            const d = p.data || {};
+            const lines = [d.name || p.name, `类型：${d.type || ''}`];
+            if (d.category) lines.push(`分类：${d.category}`);
+            if (d.raw?.layer) lines.push(`层级：${d.raw.layer}`);
+            if (d.raw?.scale) lines.push(`尺度：${d.raw.scale}`);
+            if (d.raw?.vitality_type) lines.push(`活力类型：${d.raw.vitality_type}`);
+            if (d.raw?.role) lines.push(`角色：${d.raw.role}`);
+            if (d.weight !== null && d.weight !== undefined && d.weight !== '') lines.push(`权重：${Number(d.weight).toFixed(3)}`);
+            if (d.raw?.source_field) lines.push(`来源指标：${d.raw.source_field}`);
+            if (d.hitScore !== null && d.hitScore !== undefined) lines.push(`命中程度：${Number(d.hitScore).toFixed(3)}`);
+            return lines.join('<br/>');
+        } },
+        series: [{
+            type: 'graph',
+            layout: 'force',
+            roam: true,
+            label: { show: true, fontSize: 10, position: 'right' },
+            force: { repulsion: 220, edgeLength: 90, gravity: 0.1 },
+            emphasis: { focus: 'adjacency', lineStyle: { width: 4 } },
+            lineStyle: { color: 'source', curveness: 0.1, opacity: 0.6 },
+            edgeSymbol: ['none', 'arrow'],
+            edgeSymbolSize: [4, 8],
+        }]
+    };
+}
+
+let highlight = null; // {name, ids:Set, neighbors:Set}
+
+function buildCaseIndex() {
+    // 汇总两个视图里所有 Case 节点（名称 + id），供搜索下拉补全
+    // 原版图的 Case 节点字段是 label/case_name，总权重图是 name
+    const map = new Map();
+    const collect = (nodes) => {
+        nodes.forEach(n => {
+            if (n.type !== 'Case') return;
+            const nm = String(n.name || n.label || n.case_name || '');
+            if (nm && !map.has(nm)) map.set(nm, String(n.id));
+        });
+    };
+    if (originalData) collect(originalData.nodes);
+    if (totalData) collect(totalData.nodes);
+    return map;
+}
+
+function findCase(name) {
+    // 优先在当前视图的数据里找（保证 id 与当前渲染的节点一致）
+    const active = viewMode === 'total' ? totalData : originalData;
+    if (active) {
+        for (const n of active.nodes) {
+            if (n.type !== 'Case') continue;
+            const nm = String(n.name || n.label || n.case_name || '');
+            if (nm === name) return { name, id: String(n.id) };
+        }
+    }
+    // 兜底：在另一视图里找
+    const other = viewMode === 'total' ? originalData : totalData;
+    if (other) {
+        for (const n of other.nodes) {
+            if (n.type !== 'Case') continue;
+            const nm = String(n.name || n.label || n.case_name || '');
+            if (nm === name) return { name, id: String(n.id) };
+        }
+    }
+    return null;
+}
+
+// 计算某节点在图中的邻接节点集合
+function neighborsOf(data, id) {
+    const sid = String(id);
+    const nb = new Set();
+    data.edges.forEach(e => {
+        const s = String(e.source), t = String(e.target);
+        if (s === sid) nb.add(t);
+        if (t === sid) nb.add(s);
+    });
+    return nb;
+}
+
+function applyHighlight(opt, target) {
+    if (!target) return;
+    const sid = String(target.id);
+    const series = opt.series[0];
+    const links = series.links || [];
+    // 用渲染后的边计算邻接节点
+    const neighbors = new Set();
+    links.forEach(l => {
+        const s = String(l.source), t = String(l.target);
+        if (s === sid) neighbors.add(t);
+        if (t === sid) neighbors.add(s);
+    });
+    const dim = () => ({ opacity: 0.12 });
+    series.data.forEach(n => {
+        const nid = String(n.id);
+        if (nid === sid) {
+            n.itemStyle = { color: '#ff4d4f', borderColor: '#ff4d4f', borderWidth: 4, shadowColor: '#ff4d4f', shadowBlur: 16 };
+            n.label = { show: true, color: '#ff4d4f', fontWeight: 'bold', fontSize: 14 };
+            n.symbolSize = (n.symbolSize || 10) + 12;
+        } else if (neighbors.has(nid)) {
+            n.itemStyle = { color: n.itemStyle && n.itemStyle.color || '#3b82f6', borderColor: '#3b82f6', borderWidth: 2.5, shadowColor: '#3b82f6', shadowBlur: 8 };
+            n.label = { show: true, fontWeight: 'bold' };
+        } else {
+            n.itemStyle = Object.assign({}, n.itemStyle, dim());
+        }
+    });
+    links.forEach(l => {
+        const s = String(l.source), t = String(l.target);
+        const isOn = (s === sid || t === sid);
+        if (isOn) {
+            l.lineStyle = { color: '#ff4d4f', width: 3, opacity: 1 };
+        } else {
+            l.lineStyle = Object.assign({}, l.lineStyle, { opacity: 0.05 });
+        }
+    });
+}
+
+function renderTotal(data) {
+    const selectedType = document.getElementById('weightTypeFilter').value;
+    const visibleNodes = selectedType === 'all' ? data.nodes : data.nodes.filter(n => n.category === selectedType);
+    const visibleIds = new Set(visibleNodes.map(n => String(n.id)));
+    const nodes = visibleNodes.map(n => {
+        const type = n.type || '';
+        const isCase = type === 'Case';
+        const isCategory = type === 'Category';
+        const isRecipe = type === 'Recipe';
+        let color;
+        if (isCase) color = categoryColors[n.category] || '#f59e0b';
+        else if (isCategory) color = categoryColors[n.name] || '#334155';
+        else if (isRecipe) color = moduleColors[n.module] || '#cbd5e1';
+        else color = '#cbd5e1';
+        const w = parseFloat(n.value) || 0;
+        return {
+            id: String(n.id), name: n.name || n.id,
+            value: w, type: type, category: n.category || '', module: n.module || '',
+            weight: isRecipe ? w : null,
+            symbolSize: isCategory ? 70 : (isCase ? 22 : (8 + w * 1.3)),
+            itemStyle: { color, borderColor: '#fff', borderWidth: isCase ? 1.5 : 1 },
+            label: { show: isCategory || isCase || w > 0.3, fontSize: isCategory ? 14 : (isCase ? 10 : 9), fontWeight: isCategory ? 'bold' : 'normal' }
+        };
+    });
+    const edges = data.edges.filter(e => visibleIds.has(String(e.source)) && visibleIds.has(String(e.target))).map(e => ({
+        source: String(e.source), target: String(e.target),
+        relationship: e.relationship || '',
+        lineStyle: e.lineStyle || { width: e.relationship === 'belongs_to' ? 2 : 1 }
+    }));
+    const opt = commonOption('总权重图谱');
+    opt.series[0].data = nodes;
+    opt.series[0].links = edges;
+    if (highlight && viewMode === 'total') applyHighlight(opt, highlight);
+    totalChart.setOption(opt, true);
+}
+
+function renderCaseGraph(graph, caseName, category) {
+    const nodes = graph.nodes.map(n => ({
+        id: n.id, name: n.name, value: n.value || 0,
+        hitScore: n.type === 'Recipe' ? n.value : null,
+        symbolSize: n.symbolSize, itemStyle: n.itemStyle,
+        label: n.label, type: n.type, module: n.module
+    }));
+    const edges = graph.edges.map(e => ({
+        source: e.source, target: e.target, relationship: e.relationship,
+        lineStyle: { width: e.relationship === 'has_feature' ? 1 : 2 }
+    }));
+    const opt = commonOption('新案例图谱');
+    opt.series[0].data = nodes;
+    opt.series[0].links = edges;
+    caseChart.setOption(opt, true);
+}
+
+// ---- 案例图谱 ----
+const newCaseIds = new Set();
+const petalOrder = ['城市形态', '交通区位', '功能容量', '业态结构', '运营管理', '空间设计', '800m核心圈层', '2000m区域圈层', '5000m宏观圈层'];
+const originalNodeColors = {
+    '案例': '#f59e0b', '城市形态': '#8fbc8f', '交通区位': '#6ea8fe',
+    '功能容量': '#b19cd9', '人口画像': '#f08080', '业态结构': '#afd4df',
+    '运营管理': '#f6c0ce', '空间设计': '#94a3b8', '供需主题': '#0f96a5',
+    '圈层配方': '#0f96a5', '人群需求': '#f08080', '空间供给': '#b19cd9',
+    '活力类型': '#0f96a5', 'default': '#cbd5e1',
+};
+const hiddenOriginalCategories = new Set();
+let originalFocusId = null;
+let originalFilterInitialized = false;
+let caseFilterBeforeSearch = null;
+let caseLegendVisible = true;
+
+function generateRingSymbol() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 120; canvas.height = 120;
+    const ctx = canvas.getContext('2d');
+    const cx = 60, cy = 60, radius = 56;
+    ['#8fbc8f', '#b19cd9', '#f08080'].forEach((color, i) => {
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, i * Math.PI * 2 / 3 - Math.PI / 2, (i + 1) * Math.PI * 2 / 3 - Math.PI / 2);
+        ctx.fillStyle = color; ctx.fill();
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, radius * .6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke();
+    return 'image://' + canvas.toDataURL();
+}
+const originalRingSymbol = generateRingSymbol();
+
+function graphCategory(row) {
+    if (row.type === 'Case') return '案例';
+    if (row.type === 'CircleRecipe') return '圈层配方';
+    if (row.type === 'DemandFeature') return '人群需求';
+    if (row.type === 'SupplyFeature') return '空间供给';
+    if (row.type === 'Scale') return row.label;
+    return row.category || '其他';
+}
+
+function originalEdgeStyle(row) {
+    if (row.relationship === 'recipe_condition') return row.label === '需求端' || row.label === '人口画像'
+        ? { color: '#f0b2b2', type: 'dashed', width: .85 } : { color: '#c5b9df', type: 'dashed', width: .85 };
+    if (row.relationship === 'has_complete_recipe') return { color: '#9bbfc4', type: 'dashed', width: 1 };
+    if (row.relationship === 'has_circle_feature') return { color: '#cbd5e1', type: 'dashed', width: .9 };
+    if (row.relationship === 'has_feature') return { color: '#cbd5e1', type: 'solid', width: .9 };
+    if (row.relationship === 'has_semantic_feature') return { color: '#d3e4e8', type: 'solid', width: .9 };
+    return { color: '#e2e8f0', type: 'solid', width: .85 };
+}
+
+function normalizeOriginalGraph(graph) {
+    // 兼容已运行的旧后端：它把新增案例直接连到公共特征；在页面中补上专属分类节点。
+    const nodes = [...graph.nodes], edges = [...graph.edges];
+    const nodeById = new Map(nodes.map(n => [String(n.id), n]));
+    const targetClasses = new Map();
+    edges.forEach(e => {
+        const source = nodeById.get(String(e.source));
+        if (source?.type !== 'Classification' || !petalOrder.includes(source.category)) return;
+        const target = String(e.target);
+        if (!targetClasses.has(target)) targetClasses.set(target, new Map());
+        targetClasses.get(target).set(`${source.category}|${e.relationship}`, { category: source.category, relationship: e.relationship });
+    });
+    for (const node of [...nodes]) {
+        if (node.type !== 'Case' || !node.is_new) continue;
+        const caseId = String(node.id);
+        if (edges.some(e => String(e.source) === caseId && e.relationship === 'belongs_to')) continue;
+        const direct = edges.filter(e => String(e.source) === caseId && e.relationship === 'new_case_link');
+        if (!direct.length) continue;
+        const classIds = new Map();
+        petalOrder.forEach(category => {
+            const caseName = node.label || node.name || caseId.replace(/^Case_/, '');
+            const id = `Classification_${caseName}_${category}`;
+            classIds.set(category, id);
+            if (!nodeById.has(id)) {
+                const classNode = { id, label: category, type: 'Classification', category, case_name: caseName, is_new: true };
+                nodes.push(classNode); nodeById.set(id, classNode);
+            }
+            edges.push({ source: caseId, target: id, relationship: 'belongs_to', is_new: true });
+        });
+        direct.forEach(e => {
+            for (const match of targetClasses.get(String(e.target))?.values() || []) {
+                edges.push({ source: classIds.get(match.category), target: e.target, relationship: match.relationship, is_new: true });
+            }
+        });
+    }
+    return { nodes, edges: edges.filter(e => e.relationship !== 'new_case_link') };
+}
+
+function mergeOriginalAddition(graph, addition) {
+    if (!addition) return normalizeOriginalGraph(graph);
+    const newNodes = addition.nodes || (addition.node ? [addition.node] : []);
+    const newEdges = addition.edges || (addition.node && addition.edge_targets
+        ? addition.edge_targets.map(target => ({ source: addition.node.id, target, relationship: 'new_case_link' })) : []);
+    const nodes = [...graph.nodes], edges = [...graph.edges];
+    const nodeIds = new Set(nodes.map(n => String(n.id)));
+    const edgeKeys = new Set(edges.map(e => `${e.source}|${e.target}|${e.relationship}`));
+    newNodes.forEach(n => { if (!nodeIds.has(String(n.id))) { nodes.push(n); nodeIds.add(String(n.id)); } });
+    newEdges.forEach(e => {
+        const key = `${e.source}|${e.target}|${e.relationship}`;
+        if (!edgeKeys.has(key)) { edges.push(e); edgeKeys.add(key); }
+    });
+    return normalizeOriginalGraph({ nodes, edges });
+}
+
+function stableHash(value) {
+    let h = 0;
+    for (const ch of String(value)) h = ((h << 5) - h + ch.charCodeAt(0)) | 0;
+    return Math.abs(h);
+}
+
+function originalVisibleEdges(data) {
+    const actualRelations = new Set(['belongs_to', 'has_feature', 'has_circle_feature', 'has_complete_recipe', 'has_semantic_feature', 'new_case_link']);
+    const actual = data.edges.filter(e => actualRelations.has(e.relationship));
+    const selectedIds = selectedCaseIds();
+    if (!selectedIds.size) return [];
+    const belongs = actual.filter(e => e.relationship === 'belongs_to' && selectedIds.has(String(e.source)));
+    const classes = new Set(belongs.map(e => String(e.target)));
+    const classEdges = actual.filter(e => classes.has(String(e.source)) && e.relationship !== 'belongs_to');
+    const usedRecipes = new Set(classEdges.filter(e => e.relationship === 'has_complete_recipe').map(e => String(e.target)));
+    const conditions = data.edges.filter(e => e.relationship === 'recipe_condition' && usedRecipes.has(String(e.target)));
+    return [...belongs, ...classEdges, ...conditions];
+}
+
+function originalPath(nodes, links, startId) {
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const start = byId.get(startId);
+    const activeNodes = new Set([startId]);
+    const activeEdges = new Set();
+    if (!start) return { activeNodes, activeEdges };
+    const absorb = l => { activeEdges.add(l.edgeId); activeNodes.add(l.source); activeNodes.add(l.target); };
+    if (start.type === 'Case' || start.type === 'Classification') {
+        const ownClasses = new Set();
+        if (start.type === 'Case') {
+            links.filter(l => l.source === startId && l.relationship === 'belongs_to').forEach(l => { absorb(l); ownClasses.add(l.target); });
+        } else {
+            ownClasses.add(startId);
+            links.filter(l => l.target === startId && l.relationship === 'belongs_to').forEach(absorb);
+        }
+        links.filter(l => ownClasses.has(l.source) && l.relationship !== 'belongs_to').forEach(absorb);
+    } else {
+        links.filter(l => l.source === startId || l.target === startId).forEach(absorb);
+    }
+    const recipeIds = new Set(links.filter(l => activeEdges.has(l.edgeId) && l.relationship === 'has_complete_recipe').map(l => l.target));
+    if (start.type === 'CircleRecipe') recipeIds.add(startId);
+    links.filter(l => activeEdges.has(l.edgeId) && l.relationship === 'recipe_condition').forEach(l => recipeIds.add(l.target));
+    links.filter(l => recipeIds.has(l.target) && l.relationship === 'recipe_condition').forEach(absorb);
+    if (start.type !== 'Case' && start.type !== 'Classification') {
+        links.filter(l => recipeIds.has(l.target) && l.relationship === 'has_complete_recipe').forEach(absorb);
+        const classes = new Set([...activeNodes].filter(id => byId.get(id)?.type === 'Classification'));
+        links.filter(l => l.relationship === 'belongs_to' && classes.has(l.target)).forEach(absorb);
+    }
+    return { activeNodes, activeEdges };
+}
+
+function highlightOriginalOption(nodes, links, id) {
+    const path = originalPath(nodes, links, id);
+    nodes.forEach(n => {
+        const on = path.activeNodes.has(n.id);
+        n.itemStyle.opacity = on ? 1 : 0.06;
+        n.label.opacity = on ? 1 : 0.06;
+        if (n.id === id) {
+            n.itemStyle.borderColor = '#ef4444';
+            n.itemStyle.borderWidth = 3;
+        }
+    });
+    links.forEach(l => { l.lineStyle.opacity = path.activeEdges.has(l.edgeId) ? 1 : 0.025; });
+    return path;
+}
+
+function renderOriginal(data) {
+    // 使用旧版图谱的节点、连线、图例与固定布局；数据由后端直接读取。
+    const edges = originalVisibleEdges(data);
+    const nodeIds = new Set();
+    edges.forEach(e => { nodeIds.add(String(e.source)); nodeIds.add(String(e.target)); });
+    const visibleCases = data.nodes.filter(n => n.type === 'Case' && nodeIds.has(String(n.id)));
+    const casePositions = new Map();
+    const outerRadius = visibleCases.length === 1 ? 0 : 380;
+    visibleCases.forEach((n, index) => {
+        const angle = 2 * Math.PI * index / visibleCases.length;
+        casePositions.set(String(n.id), { x: outerRadius * Math.cos(angle), y: outerRadius * Math.sin(angle) });
+    });
+    const classParents = new Map(edges.filter(e => e.relationship === 'belongs_to').map(e => [String(e.target), String(e.source)]));
+    const nodes = data.nodes.filter(n => nodeIds.has(String(n.id))).map(n => {
+        const cat = graphCategory(n);
+        const isCase = n.type === 'Case', isClass = n.type === 'Classification';
+        const isNew = newCaseIds.has(String(n.id)) || n.is_new === true;
+        if (isNew && isCase) newCaseIds.add(String(n.id));
+        let x, y, fixed = false;
+        if (isCase) {
+            ({ x, y } = casePositions.get(String(n.id)));
+            fixed = true;
+        } else if (isClass && classParents.has(String(n.id))) {
+            const parent = casePositions.get(classParents.get(String(n.id)));
+            const index = petalOrder.indexOf(cat);
+            const angle = Math.max(index, 0) * 2 * Math.PI / petalOrder.length - Math.PI / 2;
+            x = parent.x + 74 * Math.cos(angle);
+            y = parent.y + 74 * Math.sin(angle);
+            fixed = true;
+        } else {
+            const index = Math.max(petalOrder.indexOf(cat), 0), sector = 2 * Math.PI / petalOrder.length;
+            const h = stableHash(n.id), angle = index * sector - Math.PI / 2 + ((h % 100) / 100 - .5) * sector * .72;
+            const radius = 80 + h % 150;
+            x = radius * Math.cos(angle);
+            y = radius * Math.sin(angle);
+        }
+        const rawWeight = n.weight;
+        const weight = rawWeight !== '' && rawWeight !== null && rawWeight !== undefined && Number.isFinite(Number(rawWeight)) ? Number(rawWeight) : null;
+        const symbol = isClass && cat.includes('圈层') ? originalRingSymbol : n.type === 'CircleRecipe' ? 'roundRect' : 'circle';
+        const size = isCase ? 62 : (n.type === 'CircleRecipe' || isClass) ? 18 : 15;
+        return {
+            id: String(n.id), name: n.label || n.id, type: n.type,
+            category: cat, customDisplayName: n.label || n.id, raw: n, weight, x, y, fixed,
+            symbol, symbolSize: size,
+            itemStyle: { color: originalNodeColors[cat] || originalNodeColors.default, borderColor: isNew ? '#dc2626' : '#fff', borderWidth: isNew ? 3 : isCase ? 2 : 1.5 },
+            label: { show: true, fontSize: isCase ? 13 : n.type === 'CircleRecipe' ? 10 : 9, fontWeight: isCase || n.type === 'CircleRecipe' ? 'bold' : 'normal', position: isCase ? 'inside' : 'right', formatter: p => p.data?.customDisplayName || '' }
+        };
+    });
+    const links = edges.map(e => {
+        const rel = e.relationship || '';
+        return {
+            edgeId: String(e.id || `${e.source}|${e.target}|${rel}`), source: String(e.source), target: String(e.target),
+            value: e.label || rel, relationship: rel, recipeId: e.recipe_id || '', scale: e.scale || '',
+            weight: e.weight || '', sourceField: e.source_field || '', status: e.status || '',
+            lineStyle: originalEdgeStyle(e),
+            label: { show: document.getElementById('edgeLabelToggle').checked, formatter: '{c}', fontSize: 9, backgroundColor: '#fff', padding: [2, 4] },
+        };
+    });
+
+    const opt = commonOption('原版案例图谱');
+    const categories = [...new Set(nodes.map(n => n.category))];
+    opt.legend = { show: false, data: categories, selected: Object.fromEntries(categories.map(c => [c, !hiddenOriginalCategories.has(c)])) };
+    opt.animationDurationUpdate = 800;
+    opt.animationEasingUpdate = 'quinticInOut';
+    opt.series[0].categories = categories.map(name => ({ name }));
+    opt.series[0].force = { repulsion: 150, edgeLength: [50, 160], gravity: .05, friction: .6 };
+    opt.series[0].emphasis = { focus: 'none' };
+    opt.series[0].edgeSymbolSize = [0, 8];
+    opt.series[0].data = nodes;
+    opt.series[0].links = links;
+    if (originalFocusId && nodeIds.has(originalFocusId)) highlightOriginalOption(nodes, links, originalFocusId);
+    else originalFocusId = null;
+    totalChart.setOption(opt, true);
+    renderOriginalLegend(categories);
+}
+
+function renderOriginalLegend(categories) {
+    const order = ['案例', '800m核心圈层', '2000m区域圈层', '5000m宏观圈层', '人口画像', '功能容量', '圈层配方', '城市形态', '交通区位', '业态结构', '运营管理', '空间设计'];
+    const container = document.getElementById('nodeLegend');
+    container.replaceChildren();
+    for (const cat of order) {
+        if (!categories.includes(cat)) continue;
+        const item = document.createElement('div');
+        item.className = `legend-item clickable${hiddenOriginalCategories.has(cat) ? ' inactive' : ''}`;
+        const symbol = document.createElement('div');
+        symbol.className = 'node-symbol';
+        symbol.style.background = cat.includes('圈层') && cat !== '圈层配方'
+            ? 'radial-gradient(circle, #ffffff 0%, #ffffff 30%, transparent 50%), conic-gradient(#8fbc8f 0deg 120deg, #b19cd9 120deg 240deg, #f08080 240deg 360deg)'
+            : originalNodeColors[cat] || originalNodeColors.default;
+        item.append(symbol, document.createTextNode(cat));
+        item.addEventListener('click', () => {
+            if (hiddenOriginalCategories.has(cat)) hiddenOriginalCategories.delete(cat);
+            else hiddenOriginalCategories.add(cat);
+            item.classList.toggle('inactive');
+            totalChart.dispatchAction({ type: 'legendToggleSelect', name: cat });
+        });
+        container.appendChild(item);
+    }
+    document.getElementById('edgeLegend').innerHTML = '<div class="legend-item"><span style="width:24px;border-top:2px dashed #f08080;margin-right:10px"></span>需求条件</div><div class="legend-item"><span style="width:24px;border-top:2px solid #b19cd9;margin-right:10px"></span>供给条件</div><div class="legend-item"><span style="width:24px;border-top:2px solid #0f96a5;margin-right:10px"></span>完整圈层配方</div><div class="legend-item"><span style="width:24px;border-top:2px solid #94a3b8;margin-right:10px"></span>案例实际命中</div>';
+}
+
+function renderCurrent() {
+    if (viewMode === 'original' && originalData) {
+        document.getElementById('leftTitle').innerText = '案例图谱';
+        document.getElementById('leftBadge').innerText = newCaseIds.size ? `含 ${newCaseIds.size} 个新案例` : '';
+        document.getElementById('caseGraphControls').style.display = '';
+        document.getElementById('weightGraphControls').style.display = 'none';
+        document.getElementById('caseLegend').classList.toggle('visible', caseLegendVisible);
+        renderOriginal(originalData);
+    } else if (totalData) {
+        document.getElementById('leftTitle').innerText = '权重图谱';
+        document.getElementById('leftBadge').innerText = '节点大小反映权重';
+        document.getElementById('caseGraphControls').style.display = 'none';
+        document.getElementById('weightGraphControls').style.display = '';
+        document.getElementById('caseLegend').classList.remove('visible');
+        renderTotal(totalData);
+    }
+}
+
+function setViewMode(mode) {
+    viewMode = mode;
+    document.getElementById('tabOriginal').classList.toggle('active', mode === 'original');
+    document.getElementById('tabTotal').classList.toggle('active', mode === 'total');
+    renderCurrent();
+}
+
+async function loadInitial() {
+    showSpinner(true);
+    try {
+        const [origRes, totalRes] = await Promise.all([
+            fetch(`${API_BASE}/api/original-graph`),
+            fetch(`${API_BASE}/api/initial-graph`),
+        ]);
+        if (!origRes.ok || !totalRes.ok) throw new Error('加载失败');
+        originalData = normalizeOriginalGraph(await origRes.json());
+        totalData = await totalRes.json();
+        fillCaseList();
+        setViewMode('original');
+        setStatus('已加载案例图谱，可切换权重图谱');
+    } catch (e) {
+        console.error(e);
+        setStatus('初始图谱加载失败，请刷新重试');
+        alert(e.message);
+    } finally {
+        showSpinner(false);
+    }
+}
+
+async function uploadFile(file) {
+    showSpinner(true);
+    setStatus('正在解析并计算命中…', 'busy');
+    const form = new FormData();
+    form.append('file', file);
+    try {
+        const res = await fetch(`${API_BASE}/api/upload-case`, { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '上传失败');
+        currentCase = data;
+        document.getElementById('addBtn').disabled = false;
+        renderCaseGraph(data.case_graph, data.case_name, data.category);
+        renderDetails(data);
+        setStatus(`已计算：${data.case_name}（${data.category}）命中 ${data.hit_count} 节点`);
+    } catch (e) {
+        alert(e.message);
+        setStatus('上传失败', 'error');
+    } finally {
+        showSpinner(false);
+    }
+}
+
+function renderDetails(data) {
+    const catColor = categoryColors[data.category] || '#f59e0b';
+    const html = `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:15px;">${data.case_name}</strong>
+            <span class="tag" style="background:${catColor}20;color:${catColor}">${data.category}</span>
+            <span class="tag" style="background:#fef2f2;color:#dc2626">待加入</span>
+        </div>
+        <div class="detail-row"><span class="k">命中节点数</span><span class="v"><strong>${data.hit_count}</strong></span></div>
+        <div class="detail-row"><span class="k">语义边数</span><span class="v"><strong>${data.edge_count}</strong></span></div>
+        <div class="sec-title">命中节点 TOP 10</div>
+        ${data.hit_nodes.slice(0,10).map(n => `
+            <div class="detail-row">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${n.节点名称}</span>
+                <span style="white-space:nowrap;"><span class="tag" style="background:${(moduleColors[n.模块] || '#e2e8f0')}25;color:${moduleColors[n.模块] || '#64748b'}">${n.模块}</span>${n.命中程度.toFixed(2)}</span>
+            </div>
+        `).join('')}
+    `;
+    document.getElementById('case-details').innerHTML = html;
+    document.getElementById('rightBadge').innerText = `${data.hit_count} 命中`;
+}
+
+// 点击左侧图谱节点时，在右侧展示该案例信息（已/新案例均可，新案例带删除按钮）
+async function showCaseFromNode(name, node) {
+    if (!name) return;
+    const deletable = node.is_new === true || newCaseIds.has(String(node.id));
+    // 先显示加载态
+    document.getElementById('case-details').innerHTML = `<div class="empty"><span class="ico">⏳</span>加载中…</div>`;
+    try {
+        const res = await fetch(`${API_BASE}/api/case-detail?name=${encodeURIComponent(name)}`);
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || '加载失败');
+        renderCaseDetail(d, deletable);
+    } catch (e) {
+        document.getElementById('case-details').innerHTML = `<div class="empty"><span class="ico">⚠️</span>${e.message}</div>`;
+    }
+}
+
+function renderCaseDetail(d, deletable) {
+    const cat = d.category || '';
+    const catColor = categoryColors[cat] || '#f59e0b';
+    const basic = d.basic || {};
+    const circle = d.circle || {};
+    const hitNodes = d.hit_nodes || [];
+
+    const basicKeys = Object.keys(basic);
+    const circleKeys = Object.keys(circle);
+
+    const basicHtml = basicKeys.length ? `
+        <div class="sec-title">基本指标</div>
+        <div class="kv-grid">
+            ${basicKeys.map(k => `<div class="detail-row"><span class="k">${k}</span><span class="v">${basic[k]}</span></div>`).join('')}
+        </div>` : '';
+
+    // 圈层指标按尺度分组展示
+    const scales = [
+        { key: '800', label: '800m 圈层' },
+        { key: '2000', label: '2000m 圈层' },
+        { key: '5000', label: '5000m 圈层' },
+    ];
+    const circleHtml = circleKeys.length ? `
+        <div class="sec-title">圈层指标</div>
+        ${scales.map(sc => {
+            const cols = circleKeys.filter(k => k.startsWith(sc.key + '_'));
+            if (!cols.length) return '';
+            return `<div style="margin:6px 0 2px;font-size:11px;font-weight:600;color:#475569;">${sc.label}</div>
+                <div class="kv-grid">${cols.map(k => `<div class="detail-row"><span class="k">${k.replace(sc.key + '_','')}</span><span class="v">${circle[k]}</span></div>`).join('')}</div>`;
+        }).join('')}` : '';
+
+    const hitHtml = hitNodes.length ? `
+        <div class="sec-title">命中节点 <span style="font-weight:500;color:var(--text-3);text-transform:none;">共 ${d.hit_count} 个</span></div>
+        ${hitNodes.slice(0, 12).map(n => `
+            <div class="detail-row">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${n.节点名称}</span>
+                <span style="white-space:nowrap;"><span class="tag" style="background:${(moduleColors[n.模块] || '#e2e8f0')}25;color:${moduleColors[n.模块] || '#64748b'}">${n.模块}</span>${(n.命中程度||0).toFixed(2)}</span>
+            </div>`).join('')}
+        ${hitNodes.length > 12 ? `<div style="color:var(--text-3);font-size:11px;margin-top:4px;">… 另有 ${hitNodes.length - 12} 个节点</div>` : ''}` : '';
+
+    const header = `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong style="font-size:15px;">${d.case_name}</strong>
+            ${cat ? `<span class="tag" style="background:${catColor}20;color:${catColor}">${cat}</span>` : ''}
+            ${d.is_new ? `<span class="tag" style="background:#fef2f2;color:#dc2626">新增</span>` : `<span class="tag" style="background:#f1f5f9;color:#64748b">基线案例</span>`}
+        </div>`;
+
+    const deleteHtml = deletable ? `
+        <div style="margin:12px 0 4px;display:flex;justify-content:flex-end;">
+            <button id="deleteCaseBtn" class="btn danger">🗑 从图谱删除</button>
+        </div>
+        <div style="margin-top:4px;font-size:11px;color:var(--text-3);text-align:right;">删除后将重算权重并从两个图谱移除</div>` : '';
+
+    document.getElementById('case-details').innerHTML = header + basicHtml + circleHtml + hitHtml + deleteHtml;
+    document.getElementById('rightBadge').innerText = `${d.hit_count} 命中`;
+    if (deletable) {
+        document.getElementById('deleteCaseBtn').addEventListener('click', () => deleteCase(d.case_name));
+    }
+}
+
+async function deleteCase(name) {
+    if (!confirm(`确定要从图谱中删除案例「${name}」吗？\n删除后将重新计算权重，且不可恢复。`)) return;
+    showSpinner(true);
+    setSpinnerText('正在删除并重算权重…');
+    setStatus('正在删除并重算权重…', 'busy');
+    try {
+        const res = await fetch(`${API_BASE}/api/delete-case`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ case_name: name })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '删除失败');
+        // 更新总权重图谱
+        totalData = data;
+        // 重新拉取案例图谱
+        try {
+            const origRes = await fetch(`${API_BASE}/api/original-graph`);
+            if (origRes.ok) {
+                originalData = normalizeOriginalGraph(await origRes.json());
+                newCaseIds.delete(`Case_${name}`);
+            }
+        } catch (e) { /* 保留旧数据 */ }
+        // 清空右侧详情与搜索高亮
+        document.getElementById('case-details').innerHTML = '<div class="empty"><span class="ico">📄</span>点击左侧案例节点查看详情</div>';
+        document.getElementById('rightBadge').innerText = '';
+        highlight = null;
+        originalFocusId = null;
+        caseFilterBeforeSearch = null;
+        fillCaseList();
+        renderCurrent();
+        switchRightTab('graph');
+        setStatus(`已删除案例「${data.removed_case}」，剩余新增案例 ${data.remaining_count} 个；权重重算完成`);
+    } catch (e) {
+        alert(e.message);
+        setStatus('删除失败', 'error');
+    } finally {
+        showSpinner(false);
+    }
+}
+
+async function addAndUpdate() {
+    if (!currentCase) return;
+    showSpinner(true);
+    setSpinnerText('正在重新计算权重…');
+    setStatus('正在重新计算权重…', 'busy');
+    const t0 = performance.now();
+    try {
+        const res = await fetch(`${API_BASE}/api/add-case`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                case_name: currentCase.case_name,
+                category: currentCase.category,
+                hit_matrix_row: currentCase.hit_matrix_row
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '更新失败');
+        // 保证"正在重新计算权重"等待提示至少可见 800ms，避免一闪而过
+        const elapsedMs = performance.now() - t0;
+        if (elapsedMs < 800) {
+            await new Promise(r => setTimeout(r, 800 - elapsedMs));
+        }
+        const elapsed = (elapsedMs / 1000).toFixed(2);
+        totalData = data;
+        // 重新拉取案例图谱；接口短暂失败时使用加入响应中的节点与边即时更新。
+        try {
+            const origRes = await fetch(`${API_BASE}/api/original-graph`);
+            if (origRes.ok) {
+                originalData = mergeOriginalAddition(await origRes.json(), data.original_case);
+            } else {
+                originalData = mergeOriginalAddition(originalData, data.original_case);
+            }
+        } catch (e) {
+            originalData = mergeOriginalAddition(originalData, data.original_case);
+        }
+        if (data.original_case?.node) newCaseIds.add(String(data.original_case.node.id));
+        // 填充右侧「权重更新明细」tab
+        renderWeightChanges(data);
+        fillCaseList({ includeCaseId: `Case_${data.new_case}` });
+        originalFocusId = `Case_${data.new_case}`;
+        setViewMode('original');  // 加入后立即在案例图谱看到新案例
+        setStatus(`已加入 ${data.new_case}，${data.category} 现为 ${data.case_count} 个案例；权重重算完成（${elapsed} 秒，${data.changed_count} 个节点权重变化）`);
+        // 自动切到右侧「权重更新明细」tab，让用户看到变化结果
+        switchRightTab('changes');
+    } catch (e) {
+        alert(e.message);
+        setStatus('更新失败', 'error');
+    } finally {
+        showSpinner(false);
+    }
+}
+
+// 渲染右侧「权重更新明细」面板
+function renderWeightChanges(data) {
+    // 保存最近一次的变化明细，供权重明细页展示（面板由 switchRightTab 统一触发加载）
+    lastWeightChanges = data.weight_changes || [];
+    lastNewCase = data.new_case || '';
+}
+
+// 最近一次加入案例的变化明细
+let lastWeightChanges = [];
+let lastNewCase = '';
+
+// 加载并展示「权重更新明细」：有变化明细时优先展示变化（旧→新→差值），否则展示当前全部权重；均带下载按钮
+async function loadWeightsDetail() {
+    const panel = document.getElementById('weightChangesPanel');
+    panel.innerHTML = `<div class="empty" style="height:100%;"><span class="ico">⏳</span>加载中…</div>`;
+
+    // 变化明细（加入新案例后）
+    const wc = lastWeightChanges || [];
+    if (wc.length) {
+        renderChangeDetail(panel, wc);
+        // 预取当前权重供下载使用
+        fetch(`${API_BASE}/api/weights`).then(r => r.json()).then(d => { currentWeightsForDownload = d.weights || []; }).catch(() => {});
+        return;
+    }
+
+    // 无变化明细：展示当前全部权重
+    let data;
+    try {
+        const res = await fetch(`${API_BASE}/api/weights`);
+        data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '加载失败');
+    } catch (e) {
+        panel.innerHTML = `<div class="empty" style="height:100%;"><span class="ico">⚠️</span>${e.message}</div>`;
+        return;
+    }
+    currentWeightsForDownload = data.weights || [];
+    renderFullWeightDetail(panel, data);
+}
+
+let currentWeightsForDownload = [];
+
+// 渲染「变化明细」（加入新案例后：旧值→新值→差值，红涨绿跌）
+function renderChangeDetail(panel, wc) {
+    const up = wc.filter(c => c.差值 > 0).length;
+    const down = wc.filter(c => c.差值 < 0).length;
+    const rows = wc.map(c => {
+        const upCls = c.差值 > 0 ? 'color:#dc2626' : 'color:#16a34a';
+        const arrow = c.差值 > 0 ? '▲' : '▼';
+        return `
+            <div class="detail-row">
+                <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.名称}">
+                    <span class="tag" style="background:${(moduleColors[c.模块] || '#e2e8f0')}30;color:${moduleColors[c.模块] || '#64748b'}">${c.模块}</span>
+                    ${c.名称}
+                </div>
+                <div style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">
+                    <span style="color:#94a3b8">${c.旧权重}</span>
+                    <span style="color:#94a3b8;padding:0 4px">→</span>
+                    <strong style="${upCls}">${c.新权重}</strong>
+                    <span style="${upCls};margin-left:6px;font-size:11px">${arrow} ${Math.abs(c.差值).toFixed(4)}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+    panel.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:12px;color:#64748b;">本次变化明细</div>
+            <button id="downloadWeightsBtn" class="btn primary" style="padding:6px 12px;">⬇ 下载权重文件</button>
+        </div>
+        <div style="margin-bottom:10px;padding:8px 12px;background:#f8fafc;border-radius:6px;font-size:12px;color:#64748b;">
+            新增案例「${lastNewCase}」后，共 <strong style="color:#0f172a">${wc.length}</strong> 个节点权重发生变化
+            （<span style="color:#dc2626">▲ 上升 ${up}</span> / <span style="color:#16a34a">▼ 下降 ${down}</span>），按变化幅度排序：
+        </div>
+        ${rows}
+    `;
+    document.getElementById('downloadWeightsBtn').addEventListener('click', () => downloadWeights(currentWeightsForDownload));
+}
+
+// 渲染「当前全部权重」（未加入新案例时）
+function renderFullWeightDetail(panel, data) {
+    const rows = data.weights || [];
+    const rowsHtml = rows.length ? rows.map(r => `
+        <div class="detail-row">
+            <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.名称}">
+                <span class="tag" style="background:${(moduleColors[r.模块] || '#e2e8f0')}30;color:${moduleColors[r.模块] || '#64748b'}">${r.模块}</span>
+                ${r.名称}
+            </div>
+            <div style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">
+                <strong style="color:#0f172a">${r.权重}</strong>
+            </div>
+        </div>`).join('') : `<div class="empty" style="height:100%;">暂无权重数据</div>`;
+
+    panel.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:12px;color:#64748b;">当前共 <strong style="color:#0f172a">${data.total}</strong> 个节点权重${data.has_added_cases ? '（已含新增案例重算）' : '（基线参考权重）'}</div>
+            <button id="downloadWeightsBtn" class="btn primary" style="padding:6px 12px;">⬇ 下载权重文件</button>
+        </div>
+        ${rowsHtml}
+    `;
+    document.getElementById('downloadWeightsBtn').addEventListener('click', () => downloadWeights(data.weights));
+}
+
+// 下载当前权重为 CSV 文件
+function downloadWeights(rows) {
+    if (!rows || !rows.length) { alert('暂无权重数据可下载'); return; }
+    const header = ['节点ID', '名称', '模块', '类别', '权重'];
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [header.join(',')];
+    rows.forEach(r => lines.push([r.节点ID, r.名称, r.模块, r.类别, r.权重].map(esc).join(',')));
+    // 加 UTF-8 BOM，保证 Excel 打开中文不乱码
+    const csv = '\ufeff' + lines.join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = url;
+    a.download = `节点权重明细_${ts}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus(`已下载权重文件（${rows.length} 个节点）`);
+}
+
+// 切换右侧面板（图谱 / 权重更新明细）
+function switchRightTab(tab) {
+    const graphBtn = document.getElementById('rightTabGraph');
+    const changesBtn = document.getElementById('rightTabChanges');
+    const chart = document.getElementById('caseChart');
+    const details = document.getElementById('case-details');
+    const changesPanel = document.getElementById('weightChangesPanel');
+    const showGraph = tab === 'graph';
+    graphBtn.classList.toggle('active', showGraph);
+    changesBtn.classList.toggle('active', !showGraph);
+    chart.style.display = showGraph ? '' : 'none';
+    details.style.display = showGraph ? '' : 'none';
+    changesPanel.style.display = showGraph ? 'none' : '';
+    if (showGraph) caseChart.resize();
+    else loadWeightsDetail();
+}
+
+document.getElementById('csvInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) uploadFile(f);
+});
+document.getElementById('addBtn').addEventListener('click', addAndUpdate);
+document.getElementById('tabOriginal').addEventListener('click', () => setViewMode('original'));
+document.getElementById('tabTotal').addEventListener('click', () => setViewMode('total'));
+document.getElementById('weightTypeFilter').addEventListener('change', () => {
+    if (viewMode === 'total' && totalData) renderTotal(totalData);
+});
+document.getElementById('rightTabGraph').addEventListener('click', () => switchRightTab('graph'));
+document.getElementById('rightTabChanges').addEventListener('click', () => switchRightTab('changes'));
+window.addEventListener('resize', () => { totalChart.resize(); caseChart.resize(); });
+
+// ---- 案例搜索定位 ----
+function selectedCaseIds() {
+    return new Set([...document.querySelectorAll('#caseFilterList .case-cb:checked')].map(cb => cb.value));
+}
+
+function updateCaseFilterAnchor() {
+    const cases = [...document.querySelectorAll('#caseFilterList .case-cb')];
+    const count = cases.filter(cb => cb.checked).length;
+    const anchor = document.getElementById('caseFilterAnchor');
+    anchor.textContent = count === 0 ? '未选中任何案例'
+        : count === cases.length ? '案例与类别筛选 (全选)' : `已选 ${count} 个案例`;
+    document.querySelectorAll('#caseFilterList .group-cb').forEach(group => {
+        const children = cases.filter(cb => cb.dataset.group === group.value);
+        group.checked = children.length > 0 && children.every(cb => cb.checked);
+    });
+}
+
+function checkCases(ids) {
+    document.querySelectorAll('#caseFilterList .case-cb').forEach(cb => { cb.checked = ids.has(cb.value); });
+    updateCaseFilterAnchor();
+}
+
+function fillCaseList({ includeCaseId = null } = {}) {
+    const idx = buildCaseIndex();
+    const dl = document.getElementById('caseList');
+    dl.innerHTML = Array.from(idx.keys()).map(k => `<option value="${k}"></option>`).join('');
+    const selected = selectedCaseIds();
+    const groups = new Map(['公共休闲', '产城融合', '消费体验', '市井烟火', '未分类'].map(name => [name, []]));
+    (originalData?.nodes || []).filter(n => n.type === 'Case').forEach(n => {
+        const category = n.vitality_type || n.category || '未分类';
+        groups.get(groups.has(category) ? category : '未分类').push({ id: String(n.id), name: n.label || n.name || n.id });
+    });
+    if (!originalFilterInitialized) {
+        const firstGroup = [...groups.values()].find(items => items.length);
+        (firstGroup || []).forEach(item => selected.add(item.id));
+        originalFilterInitialized = true;
+    } else if (selected.size && ![...groups.values()].some(items => items.some(item => selected.has(item.id)))) {
+        const firstGroup = [...groups.values()].find(items => items.length);
+        (firstGroup || []).forEach(item => selected.add(item.id));
+    }
+    if (includeCaseId) selected.add(includeCaseId);
+    const list = document.getElementById('caseFilterList');
+    list.replaceChildren();
+    for (const [category, items] of groups) {
+        if (!items.length) continue;
+        const groupRow = document.createElement('li');
+        groupRow.className = 'group-header-item';
+        const groupLabel = document.createElement('label');
+        const groupBox = document.createElement('input');
+        groupBox.type = 'checkbox'; groupBox.className = 'group-cb'; groupBox.value = category;
+        groupLabel.append(groupBox, document.createTextNode(category));
+        groupRow.appendChild(groupLabel); list.appendChild(groupRow);
+        items.forEach(item => {
+            const row = document.createElement('li');
+            row.className = 'child-case-item';
+            const label = document.createElement('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox'; box.className = 'case-cb'; box.value = item.id; box.dataset.group = category;
+            box.checked = selected.has(item.id);
+            label.append(box, document.createTextNode(item.name));
+            row.appendChild(label); list.appendChild(row);
+        });
+    }
+    updateCaseFilterAnchor();
+}
+
+function locateCase(name) {
+    const trimmed = (name || '').trim();
+    if (!trimmed) { setStatus('请输入案例名称'); return; }
+    const target = findCase(trimmed);
+    if (!target) {
+        highlight = null;
+        originalFocusId = null;
+        renderCurrent();
+        setStatus(`未找到案例「${trimmed}」`);
+        return;
+    }
+    highlight = target;
+    document.getElementById('searchInput').value = trimmed;
+    if (viewMode === 'original') {
+        if (caseFilterBeforeSearch === null) caseFilterBeforeSearch = selectedCaseIds();
+        checkCases(new Set([target.id]));
+        originalFocusId = target.id;
+    } else {
+        const targetNode = totalData?.nodes.find(n => String(n.id) === target.id);
+        const weightFilter = document.getElementById('weightTypeFilter');
+        if (targetNode?.category && weightFilter.value !== 'all' && weightFilter.value !== targetNode.category) {
+            weightFilter.value = targetNode.category;
+        }
+    }
+    renderCurrent();
+    setStatus(`已定位「${trimmed}」`);
+}
+
+document.getElementById('searchBtn').addEventListener('click', () => locateCase(document.getElementById('searchInput').value));
+document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') locateCase(e.target.value);
+});
+document.getElementById('searchClear').addEventListener('click', () => {
+    highlight = null;
+    originalFocusId = null;
+    if (caseFilterBeforeSearch !== null) checkCases(caseFilterBeforeSearch);
+    caseFilterBeforeSearch = null;
+    document.getElementById('searchInput').value = '';
+    renderCurrent();
+    setStatus('已取消定位');
+});
+document.getElementById('caseFilterAnchor').addEventListener('click', () => {
+    const dropdown = document.getElementById('caseDropdown');
+    dropdown.classList.toggle('visible');
+    document.getElementById('caseFilterAnchor').setAttribute('aria-expanded', String(dropdown.classList.contains('visible')));
+});
+document.addEventListener('click', e => {
+    if (document.getElementById('caseDropdown').contains(e.target)) return;
+    document.getElementById('caseDropdown').classList.remove('visible');
+    document.getElementById('caseFilterAnchor').setAttribute('aria-expanded', 'false');
+});
+document.getElementById('caseFilterList').addEventListener('change', e => {
+    const box = e.target;
+    if (box.classList.contains('group-cb')) {
+        document.querySelectorAll('#caseFilterList .case-cb').forEach(child => {
+            if (child.dataset.group === box.value) child.checked = box.checked;
+        });
+    }
+    updateCaseFilterAnchor();
+    originalFocusId = null;
+    caseFilterBeforeSearch = null;
+    renderCurrent();
+    setStatus(`已筛选 ${selectedCaseIds().size} 个案例`);
+});
+document.getElementById('edgeLabelToggle').addEventListener('change', () => { if (viewMode === 'original') renderOriginal(originalData); });
+document.getElementById('legendToggle').addEventListener('click', () => {
+    caseLegendVisible = !caseLegendVisible;
+    document.getElementById('caseLegend').classList.toggle('visible', caseLegendVisible);
+});
+
+// 点击左侧图谱节点 → 右侧展示案例信息（可删除案例带删除按钮）
+function bindNodeClick(chart) {
+    chart.on('click', params => {
+        if (!params.data || params.dataType !== 'node') return;
+        if (chart === totalChart && viewMode === 'original') {
+            originalFocusId = String(params.data.id);
+            renderCurrent();
+            if (params.data.type !== 'Case') {
+                setStatus(`已高亮「${params.data.name}」的关联路径`);
+                return;
+            }
+        }
+        if (params.data.type !== 'Case') return;
+        const name = String(params.data.name || params.data.label || params.data.case_name || '');
+        showCaseFromNode(name, params.data);
+    });
+}
+bindNodeClick(totalChart);
+totalChart.getZr().on('click', event => {
+    if (viewMode !== 'original' || event.target || (!originalFocusId && caseFilterBeforeSearch === null)) return;
+    originalFocusId = null;
+    highlight = null;
+    document.getElementById('searchInput').value = '';
+    if (caseFilterBeforeSearch !== null) checkCases(caseFilterBeforeSearch);
+    caseFilterBeforeSearch = null;
+    document.getElementById('rightBadge').innerText = '';
+    document.getElementById('case-details').innerHTML = '<div class="empty"><span class="ico">📄</span>点击左侧案例节点查看详情</div>';
+    renderCurrent();
+    setStatus('已取消选择');
+});
+
+document.getElementById('templateLink').href = './data/upload_template.csv';
+loadInitial();
+</script>
+</body>
+</html>
