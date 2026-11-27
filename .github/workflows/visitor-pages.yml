@@ -5,13 +5,18 @@ on:
     paths: ['visitor/**', '.github/workflows/visitor-pages.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 concurrency:
   group: visitor-pages
   cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,18 +27,9 @@ jobs:
       - run: npm --prefix visitor/web ci
       - run: npm --prefix visitor/web run lint
       - run: npm --prefix visitor/web run build:visitor
-      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
         with:
-          ref: gh-pages
-          path: pages-output
-      - name: Update Pages files
-        run: |
-          cp -R visitor/web/dist/. pages-output/
-          touch pages-output/.nojekyll
-          cd pages-output
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish visitor-key urban vitality demo"
-          git push origin gh-pages
+          path: visitor/web/dist
+      - uses: actions/deploy-pages@v4
+        id: deployment
