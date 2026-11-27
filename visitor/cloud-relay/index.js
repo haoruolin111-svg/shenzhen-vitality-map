@@ -23,7 +23,9 @@ export default {async fetch(request){
  if(input.model!=='glm-5'||!Array.isArray(input.messages)||!input.messages.length||input.messages.length>6||input.messages.some(m=>!['system','user','assistant'].includes(m.role)||typeof m.content!=='string'))return error('模型或消息格式无效。',400,origin);
  const body={model:'glm-5',messages:input.messages,stream:true,max_tokens:65536,temperature:1.0,thinking:{type:'enabled'},response_format:{type:'json_object'}};
  try{
-  const upstream=await fetch(UPSTREAM,{method:'POST',headers:{'Content-Type':'application/json',Authorization:auth},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(900000)});
+  // Workers supports manual redirects. Never follow a redirect with the visitor's credential.
+  const upstream=await fetch(UPSTREAM,{method:'POST',headers:{'Content-Type':'application/json',Authorization:auth},body:JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(900000)});
+  if(upstream.status>=300&&upstream.status<400){await upstream.body?.cancel();return error('智谱接口返回了重定向，转发已停止。',502,origin)}
   if(!upstream.ok){const text=(await upstream.text()).split(auth.slice(7)).join('[Key已隐藏]').slice(0,2000);let message=`智谱返回 HTTP ${upstream.status}。`;try{const result=JSON.parse(text);message+=result.error?.message||result.message||''}catch{}return error(message,upstream.status,origin)}
   return new Response(upstream.body,{status:upstream.status,headers:headers(origin,upstream.headers.get('Content-Type')||'text/event-stream; charset=utf-8')});
  }catch{return error('转发连接失败或超时，请稍后重试。',502,origin)}
