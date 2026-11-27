@@ -1,19 +1,19 @@
-# 城市活力研判 · 访客自带 Key 版
+# 城市活力研判 · 1126 数据 / V6.3 提示词
 
 在线入口：https://haoruolin111-svg.github.io/shenzhen-vitality-map/
 
-打开网页后，点击右上角“配置我的 Key”，粘贴自己的智谱开放平台 API Key。调用费用由该 Key 所属账号承担。站点没有内置共享 Key。Key只保留在当前页面内存中，刷新后清空，不写入浏览器存储、GitHub仓库或生成报告。转发程序仅经手请求，不保存Key、请求正文或报告。默认模型为GLM-5。
+访客点击“配置我的 Key”，使用自己的智谱 GLM-5 Key。Key 仅保留在当前页面内存，刷新清空；转发不保存 Key、正文或报告。
 
-## 本地预览与构建
+## 数据与报告
 
-在本目录执行 `npm --prefix web ci`，再执行 `npm --prefix web run build:visitor`。构建目录为 `web/dist`，可用任意静态HTTP服务器预览。网页运行无需Python服务。`web/public/data/blocks` 中的压缩文件由浏览器按地块加载；完整数据和报告证据随网页公开提供。
+当前以 data/1126 的三张 CSV 为唯一生成数据源：全域_基础数据_1126.csv（街坊 ID）、全域_评分及推荐总表_1126.csv（街坊 ID＋类型）、全域_圈层_1126.csv（街坊 ID）。评分、评级、节点清单、权重和四列预计算配比全部照录 1126 原值；旧版 1003/1028 评分不参与新报告。空间边界沿用现有 GeoJSON；独立案例图谱查询资料保持原版本。
 
-`export_static.py` 仅在资料更新时离线整理数据，不调用模型。重新导出时需在本目录的data目录放置三张原始表，并安装graph/requirements.txt中的依赖。
+prompt.md 与用户提供的《统一报告生成提示词.md》V6.3 原文一致，模型返回 Markdown。前端校验章节与逐层节点数量、名称、来源顺序和状态，转换穴位展开区及 L 级展开区；四条配比图由 CSV 原值确定性绘制，零值不展示，空值保留为“—”，不归一化。引用 HTML 只作为样式与结构参考，不复制其旧数值或结论。
 
-报告默认采用1003_V2主评分与指标权重；1028表用于子图与独立候选；圈层汇总表按街坊关联。模型文本须通过节点、引用和完整性校验，才能回填到由原始字段构成的HTML。标题、灰色ID、正文称呼和无链接证据列表由前端统一处理。
+## 同步更新
 
-访客版知识图谱支持案例、权重、节点和案例详情查询。案例上传与重新赋权仍保留在本机版。生成报告仍需有效Key与智谱模型权限，部署检查不发起付费生成测试。
+替换 data/1126 三张表后，在本目录执行 `python export_1126.py`，会重新生成 web/public/data 的评分索引和全部街坊压缩证据；不调用模型。再执行 `npm --prefix web ci`、`npm --prefix web run lint`、`npm --prefix web run build:visitor`。GitHub main 分支变更由 Actions 构建并发布。线上运行不依赖 Python。
 
-## 转发接口
+转发源码为 cloud-relay/index.js，Markdown 请求不强制 JSON 输出。旧报告保留在各访客浏览器历史，新生成采用新版数据及结构；更新后请刷新网页重新配置 Key。
 
-默认地址位于web/src/visitorModel.ts。转发Worker源码见cloud-relay/index.js，可部署到支持Worker ESM的托管平台。仅支持智谱GLM-5固定上游，不提供任意URL代理。源站允许当前GitHub Pages域及本机预览，转发不携带站点所有者Key。
+本次仅进行了全量数据关联校验、离线 Markdown 渲染、零值/空值/小比例与节点校验、构建检查，未发起付费生成测试。

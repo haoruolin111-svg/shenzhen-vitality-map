@@ -5,9 +5,10 @@ export type Candidate = { name: string; group: string; weight: string };
 export type Conditions = { target: string; focus: string; intensity: string; preserve: boolean; goal: string };
 export type Version = { id: string; block: string; time: string; conditions: Conditions; items: Candidate[]; report: string; changes: string[]; kind?: 'agent3'; caseStudy?: boolean; caseStudy2429?: boolean; liveModel?: string; reportFormat?: 'html' };
 export const GROUPS = ['空间设计', '业态结构', '运营管理'];
-export const score = (r?: Recipe) => Number.parseFloat(r?.potential_score || '0') || 0;
+export const score = (r?: Recipe) => {const raw=r?.potential_score||'0',value=Number.parseFloat(raw)||0;return raw.includes('%')?value:value*100;};
 export function candidates(row?: Recipe): Candidate[] {
   if (!row) return [];
+  if (!row.L3_recommendations.includes('【') && row.L3_recommendations.includes('（')) return row.L3_recommendations.split('、').flatMap(text=>{const m=text.trim().match(/^(.*?)（([\d.]+)）$/);return m?[{name:m[1],group:'业态结构',weight:m[2]}]:[];});
   return row.L3_recommendations.split('\n').flatMap(line => {
     const weightedIndicator = line.match(/^【[^】]+】(.+?)｜权重([\d.]+)/);
     if (weightedIndicator) return [{ group: '业态结构', name: weightedIndicator[1].trim(), weight: weightedIndicator[2] }];

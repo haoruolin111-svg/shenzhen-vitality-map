@@ -21,7 +21,7 @@ export default {async fetch(request){
  if(new TextEncoder().encode(raw).length>1500000)return error('报告输入过长。',413,origin);
  let input;try{input=JSON.parse(raw)}catch{return error('请求不是有效 JSON。',400,origin)}
  if(input.model!=='glm-5'||!Array.isArray(input.messages)||!input.messages.length||input.messages.length>6||input.messages.some(m=>!['system','user','assistant'].includes(m.role)||typeof m.content!=='string'))return error('模型或消息格式无效。',400,origin);
- const body={model:'glm-5',messages:input.messages,stream:true,max_tokens:65536,temperature:1.0,thinking:{type:'enabled'},response_format:{type:'json_object'}};
+ const body={model:'glm-5',messages:input.messages,stream:true,max_tokens:65536,temperature:1.0,thinking:{type:'enabled'},...(input.response_format?.type==='json_object'?{response_format:{type:'json_object'}}:{})};
  try{
   // Workers supports manual redirects. Never follow a redirect with the visitor's credential.
   const upstream=await fetch(UPSTREAM,{method:'POST',headers:{'Content-Type':'application/json',Authorization:auth},body:JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(900000)});
