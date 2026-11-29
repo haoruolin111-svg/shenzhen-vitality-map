@@ -9,6 +9,11 @@
 .map-filter-tabs button i{width:9px;height:9px;border-radius:50%;flex:none}
 .assessment-map .map-tools{top:70px}
 .assessment-map .map-current{bottom:14px}
+.assessment-map-legend{right:14px;bottom:48px;z-index:3;display:flex;flex-direction:column;gap:9px;padding:12px 14px;min-width:142px;background:#fff;color:#354761;font-size:13px}
+.assessment-map-legend>b{font-size:13px;margin-bottom:2px}
+.assessment-map-legend>span{display:flex;align-items:center;gap:8px}
+.assessment-map-legend i{width:18px;height:12px;border-radius:2px;flex:none}
+.assessment-map-legend small{margin-left:auto;color:#64748b;font-size:12px;font-variant-numeric:tabular-nums}
 .assessment-spatial-card .map-info{border-top:1px solid #e7edf5}
 .assessment-summary-card{padding:16px;min-width:0}
 .assessment-summary-heading{display:flex;align-items:center;gap:10px;min-height:40px;margin-bottom:15px}
