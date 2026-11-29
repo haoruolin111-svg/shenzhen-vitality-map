@@ -3,6 +3,7 @@ import Markdown from 'react-markdown';
 import { renderToStaticMarkup } from 'react-dom/server';
 import style from './report1126.css?raw';
 import { formatReportHtml } from './reportPresentation';
+import { normalizeStrongMarkdown } from './markdownPresentation';
 
 type Mix = {categories:string[];current:(string|null)[];recommended:(string|null)[]};
 const buildingColors=['#4F83CC','#F5B544','#8675D1','#46B6AC','#8C9AA8'];
@@ -37,7 +38,7 @@ export function normalizeReportMarkdown(raw:string){
     .replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1\s*>/gi,(_,n,s)=>'\n\n'+'#'.repeat(Number(n))+' '+s+'\n\n')
     .replace(/<summary\b[^>]*>([\s\S]*?)<\/summary\s*>/gi,(_,s)=>'\n\n**'+s+'**\n\n')
     .replace(/<\/?(?:details|div|section|article|p|span|strong|b)\b[^>]*>/gi,'\n');
-  return text.trim();
+  return normalizeStrongMarkdown(text.trim());
 }
 
 export function render1126Report(raw:string,input:any){

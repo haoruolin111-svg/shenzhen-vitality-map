@@ -1,10 +1,12 @@
 /** Presentation-only changes shared by the report viewer, copy and HTML export. */
+import { repairLiteralStrong } from './markdownPresentation';
 export function reportDisplayTitle(blockId: string, vitalityType: string) {
   return `活力研判报告-${vitalityType}型（ID=${blockId}）`;
 }
 
 export function formatReportHtml(html: string, blockId: string, vitalityType: string) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  repairLiteralStrong(doc);
   const heading = doc.querySelector<HTMLElement>('.hero h1, .potential-report-cover h1, h1');
   const escapedId = blockId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const blockReference = new RegExp(
