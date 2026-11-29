@@ -12,7 +12,12 @@ from __future__ import annotations
 
 import io
 import sys
+import math
+from copy import deepcopy
+from functools import wraps
+from threading import RLock
 from pathlib import Path
+from local_state import CaseStore
 
 import numpy as np
 import pandas as pd
@@ -209,9 +214,57 @@ def _build_master_graph(weight_map: dict[str, float], extra_cases: list[dict] | 
 
 
 # ---------------------------------------------------------------------------
-# Dynamic state: cases added during this server session
+# Owner's local state. The server only listens on loopback; public snapshots are read-only.
 # ---------------------------------------------------------------------------
-_ADDED_CASES: list[dict] = []
+_CASE_STORE = CaseStore(ROOT / 'local-data' / 'added-cases.json')
+_STATE_LOCK = RLock()
+
+
+def _validated_case(payload):
+    name, category = payload.get('case_name'), payload.get('category')
+    hit_row = payload.get('hit_matrix_row', {})
+    if not isinstance(name, str) or not name.strip() or category not in TYPES or not isinstance(hit_row, dict):
+        raise HTTPException(400, '案例名称、类别或命中数据无效。')
+    name = name.strip()
+    if name in _BASE40['Name'].values:
+        raise HTTPException(400, '不能覆盖原有40个案例。')
+    allowed = set(_RULES.loc[_RULES['活力类型'].eq(category), '节点ID'])
+    clean = {}
+    for key, value in hit_row.items():
+        if key not in allowed:
+            raise HTTPException(400, '命中节点不属于所选类别。')
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            raise HTTPException(400, '节点命中程度须为0至1的有限数值。')
+        if not math.isfinite(number) or not 0 <= number <= 1:
+            raise HTTPException(400, '节点命中程度须为0至1的有限数值。')
+        clean[key] = number
+    return {'case_name': name.strip(), 'category': category, 'hit_matrix_row': clean}
+
+
+_ADDED_CASES: list[dict] = [_validated_case(c) for c in _CASE_STORE.load()]
+if len({c['case_name'] for c in _ADDED_CASES}) != len(_ADDED_CASES):
+    raise ValueError('本地已保存案例存在重名，请保留记录并检查。')
+
+
+def _state_guard(write=False):
+    def decorate(fn):
+        @wraps(fn)
+        def guarded(*args, **kwargs):
+            with _STATE_LOCK:
+                previous = deepcopy(_ADDED_CASES) if write else None
+                try:
+                    result = fn(*args, **kwargs)
+                    if write:
+                        _CASE_STORE.save(_ADDED_CASES)
+                    return result
+                except Exception:
+                    if write:
+                        _ADDED_CASES[:] = previous
+                    raise
+        return guarded
+    return decorate
 
 
 def _current_matrix() -> pd.DataFrame:
@@ -261,6 +314,7 @@ def echarts_js():
 
 
 @app.get("/api/initial-graph")
+@_state_guard()
 def initial_graph():
     """Return the simplified master graph. Use reference weights unless cases have been added."""
     extra_cases = [{"name": c["case_name"], "category": c["category"]} for c in _ADDED_CASES]
@@ -291,6 +345,7 @@ def _hit_nodes_from_row(category: str, hit_row: dict) -> list[dict]:
 
 
 @app.get("/api/original-graph")
+@_state_guard()
 def original_graph():
     """Return the original case graph, including any cases added this session."""
     nodes = _NODES_ORIG.fillna("").to_dict(orient="records")
@@ -457,6 +512,7 @@ def _node_meta() -> dict[str, dict]:
 
 
 @app.get("/api/weights")
+@_state_guard()
 def weights():
     """Return the full weight detail for all nodes (current state).
 
@@ -489,6 +545,7 @@ def weights():
 
 
 @app.get("/api/case-detail")
+@_state_guard()
 def case_detail(name: str):
     """Return detailed info for any case (baseline 40 or a case added this session).
 
@@ -582,6 +639,7 @@ def _fmt_val(v):
 
 
 @app.post("/api/delete-case")
+@_state_guard(write=True)
 def delete_case(payload: dict):
     """Remove a previously added case and recompute weights.
 
@@ -618,13 +676,13 @@ def delete_case(payload: dict):
 
 
 @app.post("/api/add-case")
+@_state_guard(write=True)
 def add_case(payload: dict):
     """Add a new case to a category and recompute weights for all categories."""
-    case_name = payload.get("case_name")
-    category = payload.get("category")
-    hit_row = payload.get("hit_matrix_row", {})
-    if not case_name or category not in TYPES:
-        raise HTTPException(400, "参数错误")
+    case = _validated_case(payload)
+    case_name, category, hit_row = case['case_name'], case['category'], case['hit_matrix_row']
+    if any(c['case_name'] == case_name for c in _ADDED_CASES):
+        raise HTTPException(409, '案例已加入，请勿重复添加。')
 
     # 记录加入前的权重（基准 = 参考权重 + 本次会话已加入案例后的当前权重）
     if _ADDED_CASES:
@@ -633,7 +691,7 @@ def add_case(payload: dict):
         prev_map = _WEIGHTS_REF.set_index("节点ID")["最终权重_分"].to_dict()
 
     # Record the added case
-    _ADDED_CASES.append({"case_name": case_name, "category": category, "hit_matrix_row": hit_row})
+    _ADDED_CASES.append(case)
 
     matrix = _current_matrix()
     weight_map = _recompute_weights(matrix)

@@ -101,6 +101,10 @@ export default function App() {
   const firstPoint=selectedFeature?.geometry.type==='Polygon'?selectedFeature.geometry.coordinates[0][0]:selectedFeature?.geometry.coordinates[0][0][0];
   const navigate = (p: Page | 'graph') => {
     if (p === 'graph') {
+      if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_GRAPH_URL) {
+        window.location.assign(import.meta.env.VITE_LOCAL_GRAPH_URL);
+        return;
+      }
       window.location.assign(`${import.meta.env.BASE_URL}knowledge-graph/`);
       return;
     }

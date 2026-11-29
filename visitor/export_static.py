@@ -74,8 +74,9 @@ def export_graph():
     import app as graph
     dest = PUBLIC / 'knowledge-graph'
     (dest / 'data').mkdir(parents=True, exist_ok=True)
+    case_names = list(graph._BASE40['Name'].unique()) + [c['case_name'] for c in graph._ADDED_CASES]
     snapshots = {'initial-graph': graph.initial_graph(), 'original-graph': graph.original_graph(), 'weights': graph.weights(),
-                 'case-details': {str(name): graph.case_detail(str(name)) for name in graph._BASE40['Name'].unique()}}
+                 'case-details': {str(name): graph.case_detail(str(name)) for name in case_names}}
     for name, result in snapshots.items():
         (dest / 'data' / f'{name}.json').write_text(json.dumps(result, ensure_ascii=False, allow_nan=False), encoding='utf-8')
     shutil.copyfile(ROOT / 'graph' / 'static' / 'echarts.min.js', dest / 'echarts.min.js')

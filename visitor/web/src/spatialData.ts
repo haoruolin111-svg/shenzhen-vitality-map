@@ -28,7 +28,7 @@ export function withPotentialClasses(geo: any, recipes: Recipe[]) {
     const rows = index.get(String(feature.properties.Block_ID)) || [];
     const properties = { ...feature.properties };
     TYPES.forEach(type => { properties[`${type}型`] = rows.find(row => row.types === type)?.potential_class || '未评价'; });
-    properties.__overviewPotential = rows.some(row => row.potential_class === '高潜力') ? '高潜力' : rows.some(row => row.potential_class === '中等潜力') ? '中等潜力' : '低潜力';
+    properties.__overviewPotential = rows.some(row => row.potential_class === '高潜力') ? '高潜力' : rows.some(row => ['中潜力','中等潜力'].includes(row.potential_class)) ? '中等潜力' : '低潜力';
     return { ...feature, properties };
   }) };
 }

@@ -108,8 +108,8 @@ export default function PotentialAgent({geo,recipes,selection,resume,saved,onSel
           const high=row?.potential_class==='高潜力';
           return <div className="assessment-type-row" key={type}>
             <span className="assessment-type-name">{type}型</span>
-            <span className={`assessment-grade ${high?'high':row?.potential_class==='中等潜力'?'medium':'low'}`}>{row?.potential_class||'暂无评价'}</span>
-            <span className="assessment-score">{row?.potential_score||'—'}</span>
+            <span className={`assessment-grade ${high?'high':['中潜力','中等潜力'].includes(row?.potential_class||'')?'medium':'low'}`}>{row?.potential_class||'暂无评价'}</span>
+            <span className="assessment-score">{row?`${score(row).toFixed(2)}%`:'—'}</span>
             <button className="assessment-generate" aria-label={`生成${type}策略`} disabled={!row} onClick={()=>onGenerateStrategy(selected,type)}>
               <Sparkles size={13}/>生成策略
             </button>
