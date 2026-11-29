@@ -7,6 +7,8 @@ export function reportDisplayTitle(blockId: string, vitalityType: string) {
 export function formatReportHtml(html: string, blockId: string, vitalityType: string) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   repairLiteralStrong(doc);
+  // Reset saved reports too: readers expand supporting evidence when needed.
+  doc.querySelectorAll('details[open]').forEach(section => section.removeAttribute('open'));
   const heading = doc.querySelector<HTMLElement>('.hero h1, .potential-report-cover h1, h1');
   const escapedId = blockId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const blockReference = new RegExp(

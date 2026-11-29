@@ -96,7 +96,7 @@ export function render1126Report(raw:string,input:any){
   }
   for(const h of Array.from(content.querySelectorAll('h3'))){
     if(!/^L[123]\s/.test(h.textContent||''))continue;
-    const details=doc.createElement('details');details.className='layer-panel';details.open=true;const summary=doc.createElement('summary');summary.textContent=h.textContent;details.append(summary);h.replaceWith(details);
+    const details=doc.createElement('details');details.className='layer-panel';const summary=doc.createElement('summary');summary.textContent=h.textContent;details.append(summary);h.replaceWith(details);
     while(details.nextSibling){const n=details.nextSibling;if(n instanceof Element&&/^H[123]$/.test(n.tagName))break;details.append(n);}
   }
   const title=content.querySelector('h1');
